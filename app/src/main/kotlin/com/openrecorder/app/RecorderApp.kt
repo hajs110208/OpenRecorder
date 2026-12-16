@@ -5,34 +5,46 @@
 package com.openrecorder.app
 
 import android.os.Build
-import androidx.compose.foundation.layout.defaultMinSize
-import com.openrecorder.app.liquid.FloatingBottomBar
-import com.openrecorder.app.liquid.FloatingBottomBarItem
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -46,11 +58,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openrecorder.app.liquid.FloatingBottomBar
+import com.openrecorder.app.liquid.FloatingBottomBarItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.job
@@ -62,6 +82,10 @@ import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 
@@ -117,9 +141,13 @@ internal fun RecorderApp(
     val liquidGlass = floatingBottomBar &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRuntimeShaderSupported()
     val surfaceColor = MiuixTheme.colorScheme.surface
-    val backdrop = rememberLayerBackdrop {
-        drawRect(surfaceColor)
-        drawContent()
+    val backdrop = if (liquidGlass) {
+        rememberLayerBackdrop {
+            drawRect(surfaceColor)
+            drawContent()
+        }
+    } else {
+        null
     }
 
     Scaffold(
@@ -166,7 +194,7 @@ internal fun RecorderApp(
                         .padding(
                             bottom = if (floatingBottomBar) 0.dp else innerPadding.calculateBottomPadding(),
                         )
-                        .then(if (liquidGlass) Modifier.layerBackdrop(backdrop) else Modifier),
+                        .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
                     beyondViewportPageCount = 0,
                     userScrollEnabled = false,
                     verticalAlignment = Alignment.Top,
@@ -180,21 +208,31 @@ internal fun RecorderApp(
                     }
                 }
                 if (floatingBottomBar) {
-                    RecorderFloatingNavigationBar(
-                        items = navigationItems,
-                        selectedIndex = recorderPagerState.selectedPage,
-                        onSelected = recorderPagerState::animateToPage,
-                        backdrop = backdrop,
-                        isBlurEnabled = liquidGlass,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(
-                                WindowInsets.navigationBars.only(
-                                    WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal,
-                                ),
-                            )
-                            .padding(horizontal = 28.dp, vertical = FloatingBarBottomSpacing),
-                    )
+                    val barModifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(
+                            WindowInsets.navigationBars.only(
+                                WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal,
+                            ),
+                        )
+                    if (backdrop != null) {
+                        RecorderFloatingNavigationBar(
+                            items = navigationItems,
+                            selectedIndex = recorderPagerState.selectedPage,
+                            onSelected = recorderPagerState::animateToPage,
+                            backdrop = backdrop,
+                            modifier = barModifier
+                                .padding(horizontal = 28.dp, vertical = FloatingBarBottomSpacing),
+                        )
+                    } else {
+                        RecorderSolidNavigationBar(
+                            items = navigationItems,
+                            selectedIndex = recorderPagerState.selectedPage,
+                            onSelected = recorderPagerState::animateToPage,
+                            modifier = barModifier
+                                .padding(horizontal = 36.dp, vertical = FloatingBarBottomSpacing),
+                        )
+                    }
                 }
             }
         }
@@ -207,7 +245,6 @@ private fun RecorderFloatingNavigationBar(
     selectedIndex: Int,
     onSelected: (Int) -> Unit,
     backdrop: Backdrop,
-    isBlurEnabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
     FloatingBottomBar(
@@ -216,7 +253,6 @@ private fun RecorderFloatingNavigationBar(
         onSelected = onSelected,
         backdrop = backdrop,
         tabsCount = items.size,
-        isBlurEnabled = isBlurEnabled,
     ) { activateTab ->
         items.forEachIndexed { index, item ->
             FloatingBottomBarItem(
@@ -234,6 +270,98 @@ private fun RecorderFloatingNavigationBar(
                     softWrap = false,
                     overflow = TextOverflow.Visible,
                 )
+            }
+        }
+    }
+}
+
+// Used below Android 13, where the liquid glass library is not available.
+@Composable
+private fun RecorderSolidNavigationBar(
+    items: List<NavigationItem>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(percent = 50)
+    val colors = MiuixTheme.colorScheme
+    BoxWithConstraints(
+        modifier = modifier
+            .widthIn(max = 480.dp)
+            .fillMaxWidth()
+            .height(FloatingBarHeight)
+            .shadow(elevation = 3.dp, shape = shape)
+            .clip(shape)
+            .background(colors.surfaceContainer)
+            .pointerInput(Unit) { detectTapGestures { /* Consume taps inside the capsule. */ } },
+    ) {
+        val itemWidth = (maxWidth - 8.dp) / items.size
+        val indicatorOffset by animateDpAsState(
+            targetValue = itemWidth * selectedIndex,
+            animationSpec = spring(dampingRatio = 0.85f, stiffness = 500f),
+            label = "floatingNavigationIndicator",
+        )
+        Box(modifier = Modifier.fillMaxSize().padding(4.dp)) {
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffset)
+                    .width(itemWidth)
+                    .fillMaxHeight()
+                    .clip(shape)
+                    .background(colors.primary.copy(alpha = 0.16f)),
+            )
+            Row(modifier = Modifier.fillMaxSize().selectableGroup()) {
+                items.forEachIndexed { index, item ->
+                    val selected = index == selectedIndex
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val pressed by interactionSource.collectIsPressedAsState()
+                    val pressScale by animateFloatAsState(
+                        targetValue = if (pressed) 0.94f else 1f,
+                        animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f),
+                        label = "floatingNavigationPress",
+                    )
+                    val contentColor = if (selected) {
+                        lerp(colors.onSurfaceContainer, colors.primary, 0.18f)
+                    } else {
+                        colors.onSurfaceContainer
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .graphicsLayer {
+                                scaleX = pressScale
+                                scaleY = pressScale
+                            }
+                            .selectable(
+                                selected = selected,
+                                onClick = { onSelected(index) },
+                                role = Role.Tab,
+                                interactionSource = interactionSource,
+                                indication = null,
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                            tint = contentColor,
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = item.label,
+                            fontSize = 12.sp,
+                            lineHeight = 14.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = contentColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         }
     }
