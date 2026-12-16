@@ -61,6 +61,7 @@ final class ScreenRecorder {
     private final boolean rootCapture;
     private final boolean showTouches;
     private final boolean audioOnly;
+    private final int audioFileFormat;
     private final Listener listener;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final MediaProjection.Callback projectionCallback;
@@ -77,6 +78,9 @@ final class ScreenRecorder {
     private InternalAudioRecorder audioRecorder;
     private InternalAudioRecorder microphoneRecorder;
     private RecordingMuxer recordingMuxer;
+    private LosslessAudioRecorder losslessRecorder;
+    /** Open for as long as the lossless recorder writes to it. */
+    private ParcelFileDescriptor losslessDescriptor;
     private RecordingMuxer.Track videoOutputTrack;
     private final List<RecordingMuxer.Track> audioOutputTracks = new ArrayList<>();
     private RecordingTimeline timeline;
@@ -107,9 +111,11 @@ final class ScreenRecorder {
             boolean rootCapture,
             boolean showTouches,
             boolean audioOnly,
+            int audioFileFormat,
             Listener listener) {
         this.context = context.getApplicationContext();
         this.audioOnly = audioOnly;
+        this.audioFileFormat = RecordingOptions.normalizeAudioFileFormat(audioFileFormat);
         // Root features only concern the video, so they are ignored when recording sound alone.
         this.rootCapture = rootCapture && !audioOnly;
         this.showTouches = showTouches && !audioOnly;
@@ -249,6 +255,20 @@ final class ScreenRecorder {
             }
             projection.registerCallback(projectionCallback, mainHandler);
         }
+        if (audioFileFormat != RecordingOptions.AUDIO_FILE_M4A) {
+            losslessRecorder = new LosslessAudioRecorder(
+                    context,
+                    projection,
+                    audioSource,
+                    audioSampleRate,
+                    audioFileFormat == RecordingOptions.AUDIO_FILE_FLAC);
+            // Reaching the WAV size limit ends the recording like any other stop.
+            losslessRecorder.setListeners(
+                    listener::onRecorderError, listener::onProjectionStopped);
+            losslessRecorder.prepare();
+            prepared = true;
+            return;
+        }
         audioRecorder = new InternalAudioRecorder(
                 context,
                 projection,
@@ -295,6 +315,10 @@ final class ScreenRecorder {
         }
         if (audioOnly) {
             // There is no video to fall back to, so audio errors must reach the caller.
+            if (losslessRecorder != null) {
+                losslessRecorder.start(timeline);
+                return;
+            }
             audioRecorder.start(timeline);
             if (microphoneRecorder != null) {
                 microphoneRecorder.start(timeline);
@@ -340,6 +364,13 @@ final class ScreenRecorder {
         }
         paused = true;
 
+        if (losslessRecorder != null) {
+            try {
+                losslessRecorder.pause();
+            } catch (Exception error) {
+                disableAudio(error);
+            }
+        }
         if (audioRecorder != null) {
             try {
                 audioRecorder.pause();
@@ -366,6 +397,13 @@ final class ScreenRecorder {
         }
         paused = false;
 
+        if (losslessRecorder != null) {
+            try {
+                losslessRecorder.resume();
+            } catch (Exception error) {
+                disableAudio(error);
+            }
+        }
         if (audioRecorder != null) {
             try {
                 audioRecorder.resume();
@@ -397,6 +435,18 @@ final class ScreenRecorder {
         }
         if (microphoneRecorder != null) {
             microphoneRecorder.requestStop();
+        }
+
+        if (losslessRecorder != null) {
+            losslessRecorder.requestStop();
+            try {
+                losslessRecorder.awaitStopped();
+            } catch (IOException error) {
+                disableAudio(error);
+            }
+            // A capture error still leaves a complete file that is worth keeping.
+            outputFinalized = losslessRecorder.isFinalized();
+            closeLosslessDescriptor();
         }
 
         if (audioOnly) {
@@ -462,6 +512,9 @@ final class ScreenRecorder {
     }
 
     private boolean hasAudioSamples() {
+        if (losslessRecorder != null) {
+            return losslessRecorder.hasSamples();
+        }
         for (RecordingMuxer.Track track : audioOutputTracks) {
             if (track.getSampleCount() > 0L) {
                 return true;
@@ -476,6 +529,11 @@ final class ScreenRecorder {
         if (microphoneRecorder != null) {
             microphoneRecorder.requestStop();
         }
+        if (losslessRecorder != null) {
+            losslessRecorder.release();
+            losslessRecorder = null;
+        }
+        closeLosslessDescriptor();
         if (audioRecorder != null) {
             audioRecorder.release();
             audioRecorder = null;
@@ -518,10 +576,11 @@ final class ScreenRecorder {
         ContentResolver resolver = context.getContentResolver();
         long now = System.currentTimeMillis();
         String fileName = new SimpleDateFormat(namingPattern, Locale.US).format(new Date(now))
-                + (audioOnly ? ".m4a" : ".mp4");
+                + (audioOnly ? RecordingOptions.audioFileExtension(audioFileFormat) : ".mp4");
         ContentValues values = new ContentValues();
         values.put(MediaStore.Video.Media.DISPLAY_NAME, fileName);
-        values.put(MediaStore.MediaColumns.MIME_TYPE, audioOnly ? "audio/mp4" : "video/mp4");
+        values.put(MediaStore.MediaColumns.MIME_TYPE, audioOnly
+                ? RecordingOptions.audioFileMimeType(audioFileFormat) : "video/mp4");
         values.put(MediaStore.MediaColumns.RELATIVE_PATH,
                 audioOnly ? "Music/Open Recorder" : "Movies/Open Recorder");
         values.put(MediaStore.Video.Media.DATE_TAKEN, now);
@@ -533,6 +592,11 @@ final class ScreenRecorder {
         Uri pendingUri = resolver.insert(collection, values);
         if (pendingUri == null) {
             throw new IOException("MediaStore did not create an output item");
+        }
+
+        if (losslessRecorder != null) {
+            prepareLosslessOutput(resolver, pendingUri);
+            return;
         }
 
         RecordingMuxer pendingMuxer = null;
@@ -575,6 +639,29 @@ final class ScreenRecorder {
         outputUri = pendingUri;
         recordingMuxer = pendingMuxer;
         videoOutputTrack = pendingVideoTrack;
+    }
+
+    private void prepareLosslessOutput(ContentResolver resolver, Uri pendingUri)
+            throws IOException {
+        // Recorded first so that release() removes the item if anything below fails.
+        outputUri = pendingUri;
+        losslessDescriptor = resolver.openFileDescriptor(pendingUri, "rw");
+        if (losslessDescriptor == null) {
+            throw new IOException("MediaStore output file is unavailable");
+        }
+        losslessRecorder.setOutput(losslessDescriptor.getFileDescriptor());
+    }
+
+    private void closeLosslessDescriptor() {
+        if (losslessDescriptor == null) {
+            return;
+        }
+        try {
+            losslessDescriptor.close();
+        } catch (IOException error) {
+            Log.w(TAG, "Unable to close the recording output", error);
+        }
+        losslessDescriptor = null;
     }
 
     private void detachCaptureSurface() {

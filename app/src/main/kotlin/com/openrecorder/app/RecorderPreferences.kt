@@ -109,6 +109,16 @@ internal class RecorderPreferences(context: Context) {
         preferences.edit().putBoolean(KEY_AUDIO_ONLY, value).apply()
     }
 
+    fun loadAudioFileFormat(): Int = RecordingOptions.normalizeAudioFileFormat(
+        preferences.getInt(KEY_AUDIO_FILE_FORMAT, RecordingOptions.DEFAULT_AUDIO_FILE_FORMAT),
+    )
+
+    fun saveAudioFileFormat(value: Int) {
+        preferences.edit()
+            .putInt(KEY_AUDIO_FILE_FORMAT, RecordingOptions.normalizeAudioFileFormat(value))
+            .apply()
+    }
+
     fun loadSampleRate(): Int = RecordingOptions.normalizeSampleRate(
         preferences.getInt(KEY_SAMPLE_RATE, RecordingOptions.DEFAULT_SAMPLE_RATE),
     )
@@ -229,6 +239,7 @@ internal class RecorderPreferences(context: Context) {
         const val KEY_DISABLE_PREDICTIVE_BACK_LEGACY = "disable_predictive_back"
         const val KEY_AUDIO_SOURCE = "audio_source"
         const val KEY_AUDIO_ONLY = "audio_only"
+        const val KEY_AUDIO_FILE_FORMAT = "audio_file_format"
         const val KEY_SAMPLE_RATE = "sample_rate"
         const val KEY_AUDIO_BITRATE = "audio_bitrate"
         const val KEY_VIDEO_BITRATE = "video_bitrate"

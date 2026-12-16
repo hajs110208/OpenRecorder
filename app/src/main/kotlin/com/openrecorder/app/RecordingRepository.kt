@@ -33,31 +33,32 @@ internal class RecordingRepository(context: Context) {
         query(
             MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
             VIDEO_DIRECTORY,
-            VIDEO_MIME_TYPE,
+            listOf(VIDEO_MIME_TYPE),
         ) + query(
             MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
             AUDIO_DIRECTORY,
-            AUDIO_MIME_TYPE,
+            AUDIO_MIME_TYPES,
         )
         ).sortedWith(
         compareByDescending<RecordingItem> { it.dateAddedSeconds }.thenByDescending { it.id },
     )
 
-    private fun query(collection: Uri, directory: String, mimeType: String): List<RecordingItem> {
+    private fun query(collection: Uri, directory: String, mimeTypes: List<String>): List<RecordingItem> {
         val projection = arrayOf(
             MediaStore.Video.Media._ID,
             MediaStore.MediaColumns.DISPLAY_NAME,
             MediaStore.MediaColumns.DURATION,
             MediaStore.MediaColumns.SIZE,
             MediaStore.MediaColumns.DATE_ADDED,
+            MediaStore.MediaColumns.MIME_TYPE,
         )
         val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? " +
-            "AND ${MediaStore.MediaColumns.MIME_TYPE} = ? " +
+            "AND ${MediaStore.MediaColumns.MIME_TYPE} IN (${mimeTypes.joinToString { "?" }}) " +
             "AND ${MediaStore.MediaColumns.OWNER_PACKAGE_NAME} = ? " +
             "AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
         val selectionArgs = arrayOf(
             "$directory%",
-            mimeType,
+            *mimeTypes.toTypedArray(),
             applicationContext.packageName,
         )
         val sortOrder = "${MediaStore.MediaColumns.DATE_ADDED} DESC, " +
@@ -75,6 +76,7 @@ internal class RecordingRepository(context: Context) {
             val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DURATION)
             val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
             val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
+            val mimeTypeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
 
             buildList {
                 while (cursor.moveToNext()) {
@@ -87,7 +89,7 @@ internal class RecordingRepository(context: Context) {
                             durationMillis = cursor.getLong(durationColumn),
                             sizeBytes = cursor.getLong(sizeColumn),
                             dateAddedSeconds = cursor.getLong(dateColumn),
-                            mimeType = mimeType,
+                            mimeType = cursor.getString(mimeTypeColumn).orEmpty(),
                         ),
                     )
                 }
@@ -121,6 +123,14 @@ internal class RecordingRepository(context: Context) {
         const val VIDEO_DIRECTORY = "Movies/Open Recorder/"
         const val VIDEO_MIME_TYPE = "video/mp4"
         const val AUDIO_DIRECTORY = "Music/Open Recorder/"
-        const val AUDIO_MIME_TYPE = "audio/mp4"
+
+        /** MediaStore may report WAV and FLAC under more than one name. */
+        val AUDIO_MIME_TYPES = listOf(
+            "audio/mp4",
+            "audio/x-wav",
+            "audio/wav",
+            "audio/flac",
+            "audio/x-flac",
+        )
     }
 }

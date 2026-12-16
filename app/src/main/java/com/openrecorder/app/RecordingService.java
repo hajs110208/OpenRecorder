@@ -49,6 +49,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
 
     private static final String EXTRA_RESULT_CODE = "result_code";
     private static final String EXTRA_AUDIO_ONLY = "audio_only";
+    private static final String EXTRA_AUDIO_FILE_FORMAT = "audio_file_format";
     private static final String EXTRA_ROOT_CAPTURE = "root_capture";
     private static final String EXTRA_SHOW_TOUCHES = "show_touches";
     private static final String EXTRA_RESULT_DATA = "result_data";
@@ -85,6 +86,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
     private volatile boolean stopWhenLockScreen;
     private AudioSource audioSource = AudioSource.NONE;
     private volatile boolean audioOnly;
+    private volatile int audioFileFormat;
 
     private final BroadcastReceiver screenOffReceiver = new BroadcastReceiver() {
         @Override
@@ -116,11 +118,14 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
             boolean rootCapture,
             boolean showTouches,
             boolean audioOnly,
+            int audioFileFormat,
             long startAtElapsedRealtime) {
         return new Intent(context, RecordingService.class)
                 .setAction(ACTION_START)
                 .putExtra(EXTRA_RESULT_CODE, resultCode)
                 .putExtra(EXTRA_AUDIO_ONLY, audioOnly)
+                .putExtra(EXTRA_AUDIO_FILE_FORMAT,
+                        RecordingOptions.normalizeAudioFileFormat(audioFileFormat))
                 .putExtra(EXTRA_ROOT_CAPTURE, rootCapture)
                 .putExtra(EXTRA_SHOW_TOUCHES, showTouches)
                 .putExtra(EXTRA_RESULT_DATA, resultData)
@@ -248,6 +253,9 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
         audioSource = AudioSource.fromOrdinal(
                 intent.getIntExtra(EXTRA_AUDIO_SOURCE, AudioSource.NONE.ordinal()));
         audioOnly = intent.getBooleanExtra(EXTRA_AUDIO_ONLY, false);
+        audioFileFormat = RecordingOptions.normalizeAudioFileFormat(intent.getIntExtra(
+                EXTRA_AUDIO_FILE_FORMAT,
+                RecordingOptions.DEFAULT_AUDIO_FILE_FORMAT));
         try {
             startForegroundCompat(createRecordingNotification(true));
             setRecordingState(RecordingState.PREPARING);
@@ -311,6 +319,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
                     intent.getBooleanExtra(EXTRA_ROOT_CAPTURE, false),
                     intent.getBooleanExtra(EXTRA_SHOW_TOUCHES, false),
                     audioOnly,
+                    audioFileFormat,
                     this);
             recorder = pendingRecorder;
 
@@ -541,9 +550,13 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
                 .build();
     }
 
+    private String outputMimeType() {
+        return audioOnly ? RecordingOptions.audioFileMimeType(audioFileFormat) : "video/mp4";
+    }
+
     private Notification createSavedNotification(Uri uri) {
         Intent viewIntent = new Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, audioOnly ? "audio/mp4" : "video/mp4")
+                .setDataAndType(uri, outputMimeType())
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         PendingIntent viewPendingIntent = PendingIntent.getActivity(
                 this,
@@ -552,7 +565,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Intent sendIntent = new Intent(Intent.ACTION_SEND)
-                .setType(audioOnly ? "audio/mp4" : "video/mp4")
+                .setType(outputMimeType())
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         sendIntent.setClipData(ClipData.newRawUri("recording", uri));

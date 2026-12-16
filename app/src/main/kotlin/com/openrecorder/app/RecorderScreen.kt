@@ -43,6 +43,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -57,6 +58,8 @@ internal fun RecorderScreen(
     audioOnly: Boolean,
     audioOnlyEnabled: Boolean,
     onAudioOnlyChanged: (Boolean) -> Unit,
+    audioFileFormat: Int,
+    onAudioFileFormatSelected: (Int) -> Unit,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
 
@@ -115,6 +118,21 @@ internal fun RecorderScreen(
                         summary = stringResource(R.string.audio_only_summary),
                         enabled = audioOnlyEnabled,
                     )
+                    if (audioOnly) {
+                        OverlayDropdownPreference(
+                            title = stringResource(R.string.audio_file_format),
+                            summary = stringResource(R.string.audio_file_format_summary),
+                            // Ordered like the RecordingOptions.AUDIO_FILE_* values.
+                            items = listOf(
+                                stringResource(R.string.audio_file_wav),
+                                stringResource(R.string.audio_file_flac),
+                                stringResource(R.string.audio_file_m4a),
+                            ),
+                            selectedIndex = audioFileFormat,
+                            onSelectedIndexChange = onAudioFileFormatSelected,
+                            enabled = audioOnlyEnabled,
+                        )
+                    }
                 }
             }
         }

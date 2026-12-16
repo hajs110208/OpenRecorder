@@ -7,7 +7,7 @@ An open-source screen recorder for Android with internal audio and a modern inte
 ### Recording
 
 - Record your screen to MP4 files saved in `Movies/Open Recorder`
-- **Audio only:** record the microphone, internal audio, or both without video, to M4A files saved in `Music/Open Recorder`. A microphone-only recording does not ask for screen capture permission
+- **Audio only:** record the microphone, internal audio, or both without video, to WAV (default), FLAC or M4A files saved in `Music/Open Recorder`. WAV and FLAC store 16-bit PCM without lossy compression, internal audio in stereo, with the microphone mixed into the same track when both are recorded. A microphone-only recording does not ask for screen capture permission
 - **Audio sources:** no audio, internal audio, microphone, or microphone and internal audio as independent AAC tracks
 - **Audio sample rate:** 44.1 kHz or 48 kHz
 - **Audio bitrate:** 64, 128, 192, or 256 kbps

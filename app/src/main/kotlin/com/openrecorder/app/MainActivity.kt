@@ -142,6 +142,7 @@ class MainActivity : ComponentActivity() {
             RecordScreenUiState(
                 recordingState = RecordingState.get(),
                 audioOnly = recorderPreferences.loadAudioOnly(),
+                audioFileFormat = recorderPreferences.loadAudioFileFormat(),
             ),
         )
         recordingSettingsUiState = mutableStateOf(
@@ -200,6 +201,8 @@ class MainActivity : ComponentActivity() {
                             audioOnlyEnabled = recordState.recordingState == RecordingState.IDLE &&
                                 recordState.countdownSeconds == null,
                             onAudioOnlyChanged = ::setAudioOnly,
+                            audioFileFormat = recordState.audioFileFormat,
+                            onAudioFileFormatSelected = ::setAudioFileFormat,
                         )
                     },
                     settingsContent = {
@@ -692,6 +695,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun setAudioFileFormat(format: Int) {
+        recorderPreferences.saveAudioFileFormat(format)
+        updateRecordScreenUiState {
+            it.copy(audioFileFormat = recorderPreferences.loadAudioFileFormat())
+        }
+    }
+
     private fun onRecordButtonClicked() {
         if (rootUiState.value.status == RootAccessProbe.Status.CHECKING) return
         val state = recordScreenUiState.value
@@ -816,6 +826,7 @@ class MainActivity : ComponentActivity() {
             recorderPreferences.loadRootCapture(),
             recorderPreferences.loadShowTouches(),
             recorderPreferences.loadAudioOnly(),
+            recorderPreferences.loadAudioFileFormat(),
             recordingStartTime,
         )
 
@@ -1017,6 +1028,7 @@ private data class RecordScreenUiState(
     val recordingState: Int,
     val countdownSeconds: Int? = null,
     val audioOnly: Boolean = false,
+    val audioFileFormat: Int = RecordingOptions.DEFAULT_AUDIO_FILE_FORMAT,
 )
 
 @Immutable

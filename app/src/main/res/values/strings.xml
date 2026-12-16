@@ -206,6 +206,11 @@
     <string name="saved_audio_success">Recording saved in Music/Open Recorder.</string>
     <string name="audio_only">Audio only</string>
     <string name="audio_only_summary">Record sound without the screen. Choose the source in Settings.</string>
+    <string name="audio_file_format">File format</string>
+    <string name="audio_file_format_summary">WAV and FLAC are lossless. Audio bitrate applies to M4A only.</string>
+    <string name="audio_file_wav">WAV</string>
+    <string name="audio_file_flac">FLAC</string>
+    <string name="audio_file_m4a">M4A (AAC)</string>
     <string name="audio_only_needs_source">Choose an audio source in Settings first.</string>
     <string name="notification_recording_text">Recording in progress.</string>
     <string name="notification_paused_time">Paused • %1$s</string>
