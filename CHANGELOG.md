@@ -1,3 +1,9 @@
+## [1.0.0-dev.2](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-16)
+
+### ✨ New Features
+
+* add lossless WAV and FLAC formats for audio-only recording ([c6a1f2c](https://github.com/hajs110208/OpenRecorder/commit/c6a1f2c41cec9ddbf2fe49b8e46cb0f510bc4f75))
+
 ## 1.0.0-dev.1 (2026-12-16)
 
 ### 🐛 Bug Fixes
