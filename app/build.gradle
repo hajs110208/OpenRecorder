@@ -15,6 +15,19 @@ android {
         versionName '1.0.5'
     }
 
+    // Release signing is configured by CI. Without these variables the release APK stays unsigned.
+    def keystoreFile = System.getenv('KEYSTORE_FILE')
+    if (keystoreFile) {
+        signingConfigs {
+            release {
+                storeFile file(keystoreFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         debug {
             debuggable false
@@ -28,6 +41,9 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             vcsInfo.include = false
+            if (keystoreFile) {
+                signingConfig signingConfigs.release
+            }
         }
         performance {
             initWith release
