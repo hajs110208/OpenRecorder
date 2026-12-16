@@ -11,8 +11,8 @@ android {
         applicationId 'com.openrecorder.app'
         minSdk 29
         targetSdk 36
-        versionCode 10005
-        versionName '1.0.5'
+        versionCode 10000
+        versionName '1.0.0-dev.1'
     }
 
     // Release signing is configured by CI. Without these variables the release APK stays unsigned.

@@ -1,0 +1,11 @@
+## 1.0.0-dev.1 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* build the liquid glass bar on minSdk 29 and block version downgrades ([4b857ad](https://github.com/hajs110208/OpenRecorder/commit/4b857adaaa1aa2872891d19eb954f7799cf5ec4a))
+* build the liquid glass bar on minSdk 29 and block version downgrades ([2c7db7a](https://github.com/hajs110208/OpenRecorder/commit/2c7db7a252710cf390f0738d3b0ccb74f7360a17))
+
+### ✨ New Features
+
+* record audio only ([ecbbdaf](https://github.com/hajs110208/OpenRecorder/commit/ecbbdafdd098e3a1d5f7d9ec588c208e625812cc))
+* use KernelSU liquid glass floating bottom bar ([773f2a3](https://github.com/hajs110208/OpenRecorder/commit/773f2a3d0687f6d524a7f276bac31598ae18be93))
