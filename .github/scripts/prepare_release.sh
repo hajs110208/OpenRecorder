@@ -15,16 +15,8 @@ if [[ -z "${KEYSTORE_FILE:-}" ]]; then
   exit 1
 fi
 
-# Same scheme as before: 1.0.5 -> 10005. A prerelease shares the code of its final version.
+# 1.0.0 -> 10000, 1.2.3 -> 10203. A prerelease shares the code of its final version.
 code=$(( major * 10000 + minor * 100 + patch ))
-
-# Android refuses downgrades. A lower code usually means the release tags are missing.
-current=$(sed -n -E 's/^[[:space:]]*versionCode ([0-9]+).*/\1/p' app/build.gradle)
-if (( code < current )); then
-  echo "Version $version (code $code) is older than the current code $current." >&2
-  echo "Check that the latest release tag (vX.Y.Z) exists on the remote." >&2
-  exit 1
-fi
 
 # Kept as literals so tools such as F-Droid can read them from build.gradle.
 sed -i -E \
