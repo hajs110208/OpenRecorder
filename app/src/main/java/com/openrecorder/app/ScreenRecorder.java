@@ -24,6 +24,8 @@ import android.view.WindowManager;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
@@ -58,6 +60,7 @@ final class ScreenRecorder {
     private final int recordingOrientation;
     private final boolean rootCapture;
     private final boolean showTouches;
+    private final boolean audioOnly;
     private final Listener listener;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final MediaProjection.Callback projectionCallback;
@@ -75,6 +78,7 @@ final class ScreenRecorder {
     private InternalAudioRecorder microphoneRecorder;
     private RecordingMuxer recordingMuxer;
     private RecordingMuxer.Track videoOutputTrack;
+    private final List<RecordingMuxer.Track> audioOutputTracks = new ArrayList<>();
     private RecordingTimeline timeline;
     private Uri outputUri;
     private CaptureSize preparedCaptureSize;
@@ -102,10 +106,13 @@ final class ScreenRecorder {
             int recordingOrientation,
             boolean rootCapture,
             boolean showTouches,
+            boolean audioOnly,
             Listener listener) {
         this.context = context.getApplicationContext();
-        this.rootCapture = rootCapture;
-        this.showTouches = showTouches;
+        this.audioOnly = audioOnly;
+        // Root features only concern the video, so they are ignored when recording sound alone.
+        this.rootCapture = rootCapture && !audioOnly;
+        this.showTouches = showTouches && !audioOnly;
         this.resultCode = resultCode;
         this.resultData = resultData;
         this.audioSource = audioSource;
@@ -162,6 +169,10 @@ final class ScreenRecorder {
         }
         if (started || stopped) {
             throw new IllegalStateException("ScreenRecorder is single-use");
+        }
+        if (audioOnly) {
+            prepareAudioOnly();
+            return;
         }
         MediaProjectionManager manager = context.getSystemService(MediaProjectionManager.class);
         projection = manager.getMediaProjection(resultCode, resultData);
@@ -223,6 +234,42 @@ final class ScreenRecorder {
         prepared = true;
     }
 
+    /** Sound without video. Only internal audio needs a MediaProjection, never a display. */
+    private void prepareAudioOnly() throws IOException {
+        if (audioSource == AudioSource.NONE) {
+            throw new IOException("Audio-only recording needs an audio source");
+        }
+        ensureEnoughStorageToStart();
+        if (audioSource.usesInternalAudio()) {
+            MediaProjectionManager manager =
+                    context.getSystemService(MediaProjectionManager.class);
+            projection = manager.getMediaProjection(resultCode, resultData);
+            if (projection == null) {
+                throw new IOException("MediaProjection permission was not granted");
+            }
+            projection.registerCallback(projectionCallback, mainHandler);
+        }
+        audioRecorder = new InternalAudioRecorder(
+                context,
+                projection,
+                audioSource.usesInternalAudio() ? AudioSource.INTERNAL : AudioSource.MICROPHONE,
+                audioSampleRate,
+                audioBitrate);
+        audioRecorder.setFailureListener(listener::onRecorderError);
+        audioRecorder.prepare();
+        if (audioSource == AudioSource.INTERNAL_AND_MICROPHONE) {
+            microphoneRecorder = new InternalAudioRecorder(
+                    context,
+                    projection,
+                    AudioSource.MICROPHONE,
+                    audioSampleRate,
+                    audioBitrate);
+            microphoneRecorder.setFailureListener(listener::onRecorderError);
+            microphoneRecorder.prepare();
+        }
+        prepared = true;
+    }
+
     // Called without the recorder monitor so Stop can cancel an in-flight su prompt.
     void cancelPreparation() {
         preparationCancelled.set(true);
@@ -235,7 +282,9 @@ final class ScreenRecorder {
             throw new IllegalStateException("ScreenRecorder is single-use");
         }
         prepare();
-        reconfigureCaptureSize(latestAccurateCaptureSize(preparedCaptureSize));
+        if (!audioOnly) {
+            reconfigureCaptureSize(latestAccurateCaptureSize(preparedCaptureSize));
+        }
         prepareOutput();
         timeline = new RecordingTimeline(System.nanoTime());
         started = true;
@@ -243,6 +292,14 @@ final class ScreenRecorder {
         if (showTouches) {
             // Do not alter Android's setting during preparation or the countdown.
             rootCaptureClient.enableShowTouches();
+        }
+        if (audioOnly) {
+            // There is no video to fall back to, so audio errors must reach the caller.
+            audioRecorder.start(timeline);
+            if (microphoneRecorder != null) {
+                microphoneRecorder.start(timeline);
+            }
+            return;
         }
         videoRecorder.start(timeline);
         try {
@@ -278,7 +335,9 @@ final class ScreenRecorder {
         }
 
         timeline.pause(System.nanoTime());
-        videoRecorder.pause();
+        if (videoRecorder != null) {
+            videoRecorder.pause();
+        }
         paused = true;
 
         if (audioRecorder != null) {
@@ -302,7 +361,9 @@ final class ScreenRecorder {
         }
 
         timeline.resume(System.nanoTime());
-        videoRecorder.resume();
+        if (videoRecorder != null) {
+            videoRecorder.resume();
+        }
         paused = false;
 
         if (audioRecorder != null) {
@@ -338,7 +399,18 @@ final class ScreenRecorder {
             microphoneRecorder.requestStop();
         }
 
-        if (audioRecorder != null) {
+        if (audioOnly) {
+            // Wait for every encoder thread before the muxer is finalized.
+            for (InternalAudioRecorder recorder
+                    : new InternalAudioRecorder[] {audioRecorder, microphoneRecorder}) {
+                if (recorder == null) continue;
+                try {
+                    recorder.awaitStopped();
+                } catch (IOException error) {
+                    disableAudio(error);
+                }
+            }
+        } else if (audioRecorder != null) {
             try {
                 audioRecorder.awaitStopped();
                 if (microphoneRecorder != null) {
@@ -375,9 +447,9 @@ final class ScreenRecorder {
     Uri save() throws IOException {
         if (!outputFinalized
                 || outputUri == null
-                || videoOutputTrack == null
-                || videoOutputTrack.getSampleCount() == 0L) {
-            throw new IOException("No recorded video was produced");
+                || (audioOnly ? !hasAudioSamples()
+                        : videoOutputTrack == null || videoOutputTrack.getSampleCount() == 0L)) {
+            throw new IOException("No recording was produced");
         }
         ContentResolver resolver = context.getContentResolver();
         ContentValues ready = new ContentValues();
@@ -387,6 +459,15 @@ final class ScreenRecorder {
         }
         outputPublished = true;
         return outputUri;
+    }
+
+    private boolean hasAudioSamples() {
+        for (RecordingMuxer.Track track : audioOutputTracks) {
+            if (track.getSampleCount() > 0L) {
+                return true;
+            }
+        }
+        return false;
     }
 
     synchronized void release() {
@@ -437,36 +518,45 @@ final class ScreenRecorder {
         ContentResolver resolver = context.getContentResolver();
         long now = System.currentTimeMillis();
         String fileName = new SimpleDateFormat(namingPattern, Locale.US).format(new Date(now))
-                + ".mp4";
+                + (audioOnly ? ".m4a" : ".mp4");
         ContentValues values = new ContentValues();
         values.put(MediaStore.Video.Media.DISPLAY_NAME, fileName);
-        values.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
-        values.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Open Recorder");
+        values.put(MediaStore.MediaColumns.MIME_TYPE, audioOnly ? "audio/mp4" : "video/mp4");
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                audioOnly ? "Music/Open Recorder" : "Movies/Open Recorder");
         values.put(MediaStore.Video.Media.DATE_TAKEN, now);
         values.put(MediaStore.Video.Media.IS_PENDING, 1);
 
-        Uri collection = MediaStore.Video.Media.getContentUri(
-                MediaStore.VOLUME_EXTERNAL_PRIMARY);
+        Uri collection = audioOnly
+                ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                : MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
         Uri pendingUri = resolver.insert(collection, values);
         if (pendingUri == null) {
             throw new IOException("MediaStore did not create an output item");
         }
 
         RecordingMuxer pendingMuxer = null;
-        RecordingMuxer.Track pendingVideoTrack;
+        RecordingMuxer.Track pendingVideoTrack = null;
+        audioOutputTracks.clear();
         try (ParcelFileDescriptor descriptor = resolver.openFileDescriptor(pendingUri, "rw")) {
             if (descriptor == null) {
                 throw new IOException("MediaStore output file is unavailable");
             }
             pendingMuxer = new RecordingMuxer(descriptor.getFileDescriptor());
-            pendingVideoTrack = pendingMuxer.createTrack("video");
-            videoRecorder.setOutputTrack(pendingVideoTrack);
+            if (!audioOnly) {
+                pendingVideoTrack = pendingMuxer.createTrack("video");
+                videoRecorder.setOutputTrack(pendingVideoTrack);
+            }
             if (audioRecorder != null) {
-                audioRecorder.setOutputTrack(pendingMuxer.createTrack(
-                        audioSource.usesInternalAudio() ? "internal audio" : "microphone"));
+                RecordingMuxer.Track track = pendingMuxer.createTrack(
+                        audioSource.usesInternalAudio() ? "internal audio" : "microphone");
+                audioRecorder.setOutputTrack(track);
+                audioOutputTracks.add(track);
             }
             if (microphoneRecorder != null) {
-                microphoneRecorder.setOutputTrack(pendingMuxer.createTrack("microphone"));
+                RecordingMuxer.Track track = pendingMuxer.createTrack("microphone");
+                microphoneRecorder.setOutputTrack(track);
+                audioOutputTracks.add(track);
             }
         } catch (Exception error) {
             if (pendingMuxer != null) {
@@ -665,6 +755,14 @@ final class ScreenRecorder {
     }
 
     private void disableAudio(Exception error) {
+        if (audioOnly) {
+            Log.e(TAG, "Audio capture failed", error);
+            if (!audioFailed) {
+                audioFailed = true;
+                listener.onRecorderError(error);
+            }
+            return;
+        }
         boolean notifyListener = !audioFailed;
         audioFailed = true;
         Log.e(TAG, "Audio capture failed; continuing without it", error);

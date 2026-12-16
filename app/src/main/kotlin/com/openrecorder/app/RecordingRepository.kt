@@ -16,6 +16,7 @@ internal data class RecordingItem(
     val durationMillis: Long,
     val sizeBytes: Long,
     val dateAddedSeconds: Long,
+    val mimeType: String,
 )
 
 internal data class RecordingDeletionResult(
@@ -27,14 +28,26 @@ internal class RecordingRepository(context: Context) {
     private val applicationContext = context.applicationContext
     private val resolver = applicationContext.contentResolver
 
-    fun loadRecordings(): List<RecordingItem> {
-        val collection = MediaStore.Video.Media.getContentUri(
-            MediaStore.VOLUME_EXTERNAL_PRIMARY,
+    /** Screen recordings and sound-only recordings, newest first. */
+    fun loadRecordings(): List<RecordingItem> = (
+        query(
+            MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+            VIDEO_DIRECTORY,
+            VIDEO_MIME_TYPE,
+        ) + query(
+            MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+            AUDIO_DIRECTORY,
+            AUDIO_MIME_TYPE,
         )
+        ).sortedWith(
+        compareByDescending<RecordingItem> { it.dateAddedSeconds }.thenByDescending { it.id },
+    )
+
+    private fun query(collection: Uri, directory: String, mimeType: String): List<RecordingItem> {
         val projection = arrayOf(
             MediaStore.Video.Media._ID,
             MediaStore.MediaColumns.DISPLAY_NAME,
-            MediaStore.Video.Media.DURATION,
+            MediaStore.MediaColumns.DURATION,
             MediaStore.MediaColumns.SIZE,
             MediaStore.MediaColumns.DATE_ADDED,
         )
@@ -43,8 +56,8 @@ internal class RecordingRepository(context: Context) {
             "AND ${MediaStore.MediaColumns.OWNER_PACKAGE_NAME} = ? " +
             "AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
         val selectionArgs = arrayOf(
-            "$RECORDINGS_DIRECTORY%",
-            VIDEO_MIME_TYPE,
+            "$directory%",
+            mimeType,
             applicationContext.packageName,
         )
         val sortOrder = "${MediaStore.MediaColumns.DATE_ADDED} DESC, " +
@@ -59,7 +72,7 @@ internal class RecordingRepository(context: Context) {
         )?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
             val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
-            val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
+            val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DURATION)
             val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
             val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
 
@@ -74,6 +87,7 @@ internal class RecordingRepository(context: Context) {
                             durationMillis = cursor.getLong(durationColumn),
                             sizeBytes = cursor.getLong(sizeColumn),
                             dateAddedSeconds = cursor.getLong(dateColumn),
+                            mimeType = mimeType,
                         ),
                     )
                 }
@@ -104,7 +118,9 @@ internal class RecordingRepository(context: Context) {
     }
 
     private companion object {
-        const val RECORDINGS_DIRECTORY = "Movies/Open Recorder/"
+        const val VIDEO_DIRECTORY = "Movies/Open Recorder/"
         const val VIDEO_MIME_TYPE = "video/mp4"
+        const val AUDIO_DIRECTORY = "Music/Open Recorder/"
+        const val AUDIO_MIME_TYPE = "audio/mp4"
     }
 }

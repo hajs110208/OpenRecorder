@@ -48,6 +48,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
             "com.openrecorder.app.action.DELETE";
 
     private static final String EXTRA_RESULT_CODE = "result_code";
+    private static final String EXTRA_AUDIO_ONLY = "audio_only";
     private static final String EXTRA_ROOT_CAPTURE = "root_capture";
     private static final String EXTRA_SHOW_TOUCHES = "show_touches";
     private static final String EXTRA_RESULT_DATA = "result_data";
@@ -83,6 +84,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
     private volatile long totalPausedDurationMs;
     private volatile boolean stopWhenLockScreen;
     private AudioSource audioSource = AudioSource.NONE;
+    private volatile boolean audioOnly;
 
     private final BroadcastReceiver screenOffReceiver = new BroadcastReceiver() {
         @Override
@@ -113,10 +115,12 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
             int recordingOrientation,
             boolean rootCapture,
             boolean showTouches,
+            boolean audioOnly,
             long startAtElapsedRealtime) {
         return new Intent(context, RecordingService.class)
                 .setAction(ACTION_START)
                 .putExtra(EXTRA_RESULT_CODE, resultCode)
+                .putExtra(EXTRA_AUDIO_ONLY, audioOnly)
                 .putExtra(EXTRA_ROOT_CAPTURE, rootCapture)
                 .putExtra(EXTRA_SHOW_TOUCHES, showTouches)
                 .putExtra(EXTRA_RESULT_DATA, resultData)
@@ -243,6 +247,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
 
         audioSource = AudioSource.fromOrdinal(
                 intent.getIntExtra(EXTRA_AUDIO_SOURCE, AudioSource.NONE.ordinal()));
+        audioOnly = intent.getBooleanExtra(EXTRA_AUDIO_ONLY, false);
         try {
             startForegroundCompat(createRecordingNotification(true));
             setRecordingState(RecordingState.PREPARING);
@@ -254,7 +259,9 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
             } else {
                 resultData = intent.getParcelableExtra(EXTRA_RESULT_DATA);
             }
-            if (resultCode != Activity.RESULT_OK || resultData == null) {
+            // A microphone-only recording never asks for screen capture.
+            boolean needsProjection = !audioOnly || audioSource.usesInternalAudio();
+            if (needsProjection && (resultCode != Activity.RESULT_OK || resultData == null)) {
                 throw new IllegalArgumentException("Missing or invalid MediaProjection result");
             }
 
@@ -303,6 +310,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
                     recordingOrientation,
                     intent.getBooleanExtra(EXTRA_ROOT_CAPTURE, false),
                     intent.getBooleanExtra(EXTRA_SHOW_TOUCHES, false),
+                    audioOnly,
                     this);
             recorder = pendingRecorder;
 
@@ -389,7 +397,15 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
     }
 
     private void startForegroundCompat(Notification notification) {
-        int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
+        if (audioOnly && !audioSource.usesInternalAudio()
+                && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            // Android 10 has no microphone service type.
+            startForeground(NOTIFICATION_ID, notification);
+            return;
+        }
+        int type = audioOnly && !audioSource.usesInternalAudio()
+                ? 0
+                : ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && audioSource.usesMicrophone()) {
             type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
         }
@@ -415,7 +431,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
 
         Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_recorder)
-                .setContentTitle(getString(R.string.notification_recording_title))
+                .setContentTitle(getString(recordingTitle()))
                 .setContentIntent(openApp)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -507,10 +523,16 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
         }
     }
 
+    private int recordingTitle() {
+        return audioOnly
+                ? R.string.notification_recording_audio_title
+                : R.string.notification_recording_title;
+    }
+
     private Notification createSavingNotification() {
         return new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_recorder)
-                .setContentTitle(getString(R.string.notification_recording_title))
+                .setContentTitle(getString(recordingTitle()))
                 .setContentText(getString(R.string.notification_saving))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -521,7 +543,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
 
     private Notification createSavedNotification(Uri uri) {
         Intent viewIntent = new Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, "video/mp4")
+                .setDataAndType(uri, audioOnly ? "audio/mp4" : "video/mp4")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         PendingIntent viewPendingIntent = PendingIntent.getActivity(
                 this,
@@ -530,7 +552,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Intent sendIntent = new Intent(Intent.ACTION_SEND)
-                .setType("video/mp4")
+                .setType(audioOnly ? "audio/mp4" : "video/mp4")
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         sendIntent.setClipData(ClipData.newRawUri("recording", uri));
@@ -560,7 +582,9 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
         return new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_recorder)
                 .setContentTitle(getString(R.string.notification_saved_title))
-                .setContentText(getString(R.string.notification_saved_text))
+                .setContentText(getString(audioOnly
+                        ? R.string.notification_saved_audio_text
+                        : R.string.notification_saved_text))
                 .setContentIntent(viewPendingIntent)
                 .setAutoCancel(true)
                 .addAction(shareAction)
@@ -733,7 +757,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
                         createSavedNotification(uri));
                 runOnMainThread(() -> Toast.makeText(
                         this,
-                        R.string.saved_success,
+                        audioOnly ? R.string.saved_audio_success : R.string.saved_success,
                         Toast.LENGTH_LONG).show());
             } catch (Exception error) {
                 Log.e(TAG, "Unable to stop or save recording", error);
@@ -797,7 +821,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
 
     @Override
     public void onRecorderError(Exception error) {
-        Log.e(TAG, "Video encoder error", error);
+        Log.e(TAG, "Recording error", error);
         stopAndSave();
     }
 

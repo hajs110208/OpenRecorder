@@ -35,6 +35,10 @@
     <string name="library_kotlin_stdlib" translatable="false">Kotlin Standard Library</string>
     <string name="library_kotlinx_coroutines" translatable="false">Kotlinx Coroutines</string>
     <string name="library_material_kolor" translatable="false">MaterialKolor</string>
+    <string name="library_miuix_blur" translatable="false">Miuix Blur</string>
+    <string name="library_kernelsu" translatable="false">KernelSU (floating bottom bar)</string>
+    <string name="version_kernelsu" translatable="false">3.3.1</string>
+    <string name="url_kernelsu" translatable="false">https://github.com/tiann/KernelSU/tree/v3.3.1/manager</string>
     <string name="library_miuix_core" translatable="false">Miuix Core</string>
     <string name="library_miuix_preference" translatable="false">Miuix Preference</string>
     <string name="library_miuix_shader" translatable="false">Miuix Shader</string>
@@ -53,7 +57,7 @@
     <string name="version_navigation_event" translatable="false">1.1.2</string>
     <string name="version_kotlin" translatable="false">2.4.10</string>
     <string name="version_material_kolor" translatable="false">4.1.1</string>
-    <string name="version_miuix" translatable="false">0.9.3</string>
+    <string name="version_miuix" translatable="false">0.9.4</string>
     <string name="version_poko" translatable="false">0.21.1</string>
     <string name="version_jspecify" translatable="false">1.0.0</string>
     <string name="version_asterisk_ng" translatable="false">1.4.2</string>
@@ -144,10 +148,10 @@
     <string name="orientation_portrait">Portrait</string>
     <string name="orientation_landscape">Landscape</string>
     <string name="recordings_title">Recordings</string>
-    <string name="recordings_count">Recorded Videos: %1$d</string>
+    <string name="recordings_count">Recordings: %1$d</string>
     <string name="recordings_loading">Loading recordings…</string>
     <string name="recordings_empty">No recordings</string>
-    <string name="recordings_empty_summary">Your recorded videos will be here.</string>
+    <string name="recordings_empty_summary">Your recordings will be here.</string>
     <string name="recordings_sort_by">Sort by</string>
     <string name="recordings_sort_date">Date</string>
     <string name="recordings_sort_size">Size</string>
@@ -169,7 +173,7 @@
         <item quantity="other">%1$d recordings deleted.</item>
     </plurals>
     <string name="recording_untitled">Untitled recording</string>
-    <string name="recording_open_failed">No app is available to play this video.</string>
+    <string name="recording_open_failed">No app is available to play this recording.</string>
     <string name="recording_unavailable">This recording is no longer available.</string>
     <string name="start_recording">Start recording</string>
     <string name="cancel_recording">Cancel recording</string>
@@ -184,7 +188,7 @@
     <string name="status_preparing_summary">The capture will begin after the countdown.</string>
     <string name="status_recording_summary">Use the button below or the notification to stop.</string>
     <string name="status_paused_summary">Resume from the notification or use the button below to stop.</string>
-    <string name="status_saving_summary">The video is being processed and saved on your device.</string>
+    <string name="status_saving_summary">The recording is being processed and saved on your device.</string>
     <string name="status_countdown_summary">Open the screen you want to capture.</string>
     <string name="permission_denied">Open Recorder permission was cancelled</string>
     <string name="capture_permission_unavailable">Screen capture is unavailable on this device.</string>
@@ -197,14 +201,20 @@
     <string name="saved_success">Recording saved in Movies/Open Recorder.</string>
     <string name="notification_channel">Screen recording</string>
     <string name="notification_recording_title">Recording your screen</string>
+    <string name="notification_recording_audio_title">Recording audio</string>
+    <string name="notification_saved_audio_text">Tap to listen.</string>
+    <string name="saved_audio_success">Recording saved in Music/Open Recorder.</string>
+    <string name="audio_only">Audio only</string>
+    <string name="audio_only_summary">Record sound without the screen. Choose the source in Settings.</string>
+    <string name="audio_only_needs_source">Choose an audio source in Settings first.</string>
     <string name="notification_recording_text">Recording in progress.</string>
     <string name="notification_paused_time">Paused • %1$s</string>
     <string name="notification_preparing">Preparing the recording…</string>
-    <string name="notification_saving">Processing and saving the video…</string>
+    <string name="notification_saving">Processing and saving the recording…</string>
     <string name="notification_saved_title">Recording saved</string>
     <string name="notification_saved_text">Tap to watch the video.</string>
     <string name="notification_error_title">Recording error</string>
-    <string name="notification_error_text">The video could not be recorded or saved.</string>
+    <string name="notification_error_text">The recording could not be recorded or saved.</string>
     <string name="action_stop">Stop</string>
     <string name="action_pause">Pause</string>
     <string name="action_resume">Resume</string>

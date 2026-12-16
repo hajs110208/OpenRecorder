@@ -50,6 +50,7 @@ final class InternalAudioRecorder {
     private MediaFormat negotiatedOutputFormat;
     private boolean outputFormatRegistered;
     private Thread worker;
+    private volatile java.util.function.Consumer<Exception> failureListener;
     private volatile boolean running;
     private volatile boolean paused;
     private boolean prepared;
@@ -76,6 +77,11 @@ final class InternalAudioRecorder {
         }
         this.sampleRate = RecordingOptions.normalizeSampleRate(sampleRate);
         this.audioBitrate = RecordingOptions.normalizeAudioBitrate(audioBitrate);
+    }
+
+    /** Called from the capture thread if capture fails while it is still running. */
+    void setFailureListener(java.util.function.Consumer<Exception> failureListener) {
+        this.failureListener = failureListener;
     }
 
     synchronized void prepare() throws IOException {
@@ -231,6 +237,10 @@ final class InternalAudioRecorder {
             if (running) {
                 failure.compareAndSet(null, error);
                 Log.e(TAG, "Audio capture failed", error);
+                java.util.function.Consumer<Exception> listener = failureListener;
+                if (listener != null) {
+                    listener.accept(error);
+                }
             } else {
                 try {
                     finishEncodingStream();

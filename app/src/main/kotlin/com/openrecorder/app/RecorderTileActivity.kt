@@ -79,8 +79,14 @@ class RecorderTileActivity : ComponentActivity() {
     }
 
     private fun ensureAudioPermissionAndRequestCapture() {
+        val audioOnly = recorderPreferences.loadAudioOnly()
+        if (audioOnly && recorderPreferences.loadAudioSource() == AudioSource.NONE) {
+            showToast(R.string.audio_only_needs_source, Toast.LENGTH_LONG)
+            finishWithoutAnimation()
+            return
+        }
         val videoCodec = recorderPreferences.loadVideoCodec()
-        if (!ScreenRecorder.isVideoCodecSupported(videoCodec)) {
+        if (!audioOnly && !ScreenRecorder.isVideoCodecSupported(videoCodec)) {
             val codecName = getString(
                 if (videoCodec == RecordingOptions.VIDEO_CODEC_H265) {
                     R.string.video_codec_h265
@@ -121,8 +127,14 @@ class RecorderTileActivity : ComponentActivity() {
     }
 
     private fun requestCapturePermission() {
+        val audioOnly = recorderPreferences.loadAudioOnly()
+        if (audioOnly && !recorderPreferences.loadAudioSource().usesInternalAudio()) {
+            startRecording(RESULT_OK, null)
+            finishWithoutAnimation()
+            return
+        }
         try {
-            val captureIntent = if (recorderPreferences.loadRootCapture() &&
+            val captureIntent = if (!audioOnly && recorderPreferences.loadRootCapture() &&
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
             ) {
                 projectionManager.createScreenCaptureIntent(
@@ -138,7 +150,7 @@ class RecorderTileActivity : ComponentActivity() {
         }
     }
 
-    private fun startRecording(resultCode: Int, projectionData: Intent) {
+    private fun startRecording(resultCode: Int, projectionData: Intent?) {
         if (RecordingState.get() != RecordingState.IDLE) return
 
         val countdownMillis = recorderPreferences.loadCountdownSeconds().toLong() * 1_000L
@@ -159,6 +171,7 @@ class RecorderTileActivity : ComponentActivity() {
             recorderPreferences.loadOrientation(),
             recorderPreferences.loadRootCapture(),
             recorderPreferences.loadShowTouches(),
+            recorderPreferences.loadAudioOnly(),
             SystemClock.elapsedRealtime() + countdownMillis,
         )
 

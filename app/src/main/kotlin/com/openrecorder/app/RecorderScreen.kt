@@ -43,6 +43,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -53,6 +54,9 @@ internal fun RecorderScreen(
     countdownSeconds: Int?,
     actionEnabled: Boolean,
     onActionClick: () -> Unit,
+    audioOnly: Boolean,
+    audioOnlyEnabled: Boolean,
+    onAudioOnlyChanged: (Boolean) -> Unit,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
 
@@ -94,6 +98,24 @@ internal fun RecorderScreen(
                     enabled = actionEnabled,
                     onClick = onActionClick,
                 )
+            }
+
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .padding(top = 12.dp),
+                    insideMargin = PaddingValues(0.dp),
+                ) {
+                    SwitchPreference(
+                        checked = audioOnly,
+                        onCheckedChange = onAudioOnlyChanged,
+                        title = stringResource(R.string.audio_only),
+                        summary = stringResource(R.string.audio_only_summary),
+                        enabled = audioOnlyEnabled,
+                    )
+                }
             }
         }
     }
