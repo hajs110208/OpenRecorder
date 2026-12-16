@@ -18,7 +18,14 @@ contributors, under the GNU General Public License, version 3. The complete
 terms are in LICENSE:
 https://github.com/Asterisk4Magisk/AsteriskNG
 
-The user interface uses Miuix for Compose Multiplatform, including its Core,
+The floating bottom navigation bar, with its drag animation and liquid glass
+effects, is copied from the KernelSU v3.3.1 manager under the GNU General
+Public License, version 3:
+https://github.com/tiann/KernelSU
+Parts of it derive from AndroidLiquidGlass (https://github.com/Kyant0/AndroidLiquidGlass)
+and the compose-miuix-ui example, under the Apache License 2.0.
+
+The user interface uses Miuix for Compose Multiplatform, including its Blur, Core,
 Preference, Shader, Squircle, and UI modules, which are licensed under the
 Apache License 2.0:
 https://github.com/compose-miuix-ui/miuix
