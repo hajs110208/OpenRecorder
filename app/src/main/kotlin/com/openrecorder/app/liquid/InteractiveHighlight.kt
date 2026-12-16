@@ -20,7 +20,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.util.fastCoerceIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.intellij.lang.annotations.Language
 
 @SuppressLint("NewApi")
 class InteractiveHighlight(
@@ -41,7 +40,6 @@ class InteractiveHighlight(
     private var startPosition = Offset.Zero
     val offset: Offset get() = positionAnimation.value - startPosition
 
-    @Language("AGSL")
     // Created on first draw: RuntimeShader does not exist before Android 13.
     private val shader by lazy {
         RuntimeShader(
