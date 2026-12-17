@@ -10,7 +10,9 @@
     <string name="record_title">Record</string>
     <string name="section_appearance">Appearance</string>
     <string name="page_scale_label">Page scale</string>
-    <string name="section_options">Options</string>
+    <string name="section_video">Video</string>
+    <string name="section_audio">Audio</string>
+    <string name="section_recording">Recording</string>
     <string name="section_about">About</string>
     <string name="about_this_project">About this project</string>
     <string name="about_tagline">An open source screen recorder!</string>
@@ -101,7 +103,6 @@
     <string name="sample_rate_label">Sample rate</string>
     <string name="sample_rate_44">44.1 kHz</string>
     <string name="sample_rate_48">48 kHz</string>
-    <string name="audio_bitrate_label">Audio bitrate</string>
     <string name="audio_bitrate_64">64 kbps</string>
     <string name="audio_bitrate_128">128 kbps</string>
     <string name="audio_bitrate_192">192 kbps</string>
@@ -210,7 +211,7 @@
     <string name="audio_file_wav">WAV (lossless)</string>
     <string name="audio_file_flac">FLAC (lossless)</string>
     <string name="audio_file_m4a">M4A (AAC)</string>
-    <string name="audio_bit_depth">Bit depth</string>
+    <string name="audio_quality">Audio quality</string>
     <string name="audio_bit_depth_16">16-bit</string>
     <string name="audio_bit_depth_24">24-bit (microphone only)</string>
     <string name="audio_only_needs_source">Choose an audio source in Settings first.</string>
