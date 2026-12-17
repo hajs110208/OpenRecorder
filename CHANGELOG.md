@@ -1,3 +1,9 @@
+## [1.0.0-dev.7](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-17)
+
+### ✨ New Features
+
+* add 320 kbps AAC audio bitrate option ([008d098](https://github.com/hajs110208/OpenRecorder/commit/008d098f744010470cada09f12a66e15052dd00f))
+
 ## [1.0.0-dev.6](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-17)
 
 ### ✨ New Features
