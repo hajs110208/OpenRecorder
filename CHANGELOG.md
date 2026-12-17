@@ -1,3 +1,9 @@
+## [1.0.0-dev.5](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-17)
+
+### ✨ New Features
+
+* Removal of proguard (all builds) [skip ci] ([c180593](https://github.com/hajs110208/OpenRecorder/commit/c180593dd7c6408786f1fa80276486325e14484c))
+
 ## [1.0.0-dev.4](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-17)
 
 ### ✨ New Features
