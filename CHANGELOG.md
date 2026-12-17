@@ -1,3 +1,9 @@
+## [1.0.0-dev.6](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-17)
+
+### ✨ New Features
+
+* group settings into video, audio and recording sections and merge audio quality ([35db789](https://github.com/hajs110208/OpenRecorder/commit/35db7891b244fe8baae6bf7e104cfee7591d0304))
+
 ## [1.0.0-dev.5](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-17)
 
 ### ✨ New Features

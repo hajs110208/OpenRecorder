@@ -11,8 +11,8 @@ android {
         applicationId 'com.openrecorder.app'
         minSdk 29
         targetSdk 36
-        versionCode 10077
-        versionName '1.0.0-dev.5'
+        versionCode 10079
+        versionName '1.0.0-dev.6'
     }
     def keystoreFile = System.getenv('KEYSTORE_FILE')
     if (keystoreFile) {
