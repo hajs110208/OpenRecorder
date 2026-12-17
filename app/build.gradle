@@ -14,8 +14,6 @@ android {
         versionCode 10000
         versionName '1.0.0-dev.4'
     }
-
-    // Release signing is configured by CI. Without these variables the release APK stays unsigned.
     def keystoreFile = System.getenv('KEYSTORE_FILE')
     if (keystoreFile) {
         signingConfigs {
