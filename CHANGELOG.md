@@ -1,3 +1,9 @@
+## [1.0.0-dev.4](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-17)
+
+### ✨ New Features
+
+* move audio-only settings into the Options section ([1e7c089](https://github.com/hajs110208/OpenRecorder/commit/1e7c089611b6d4dfc250d17c38d4d0ac9218327d))
+
 ## [1.0.0-dev.3](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-17)
 
 ### ✨ New Features
