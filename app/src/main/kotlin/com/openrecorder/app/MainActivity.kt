@@ -198,14 +198,6 @@ class MainActivity : ComponentActivity() {
                             actionEnabled = recordState.recordingState != RecordingState.SAVING &&
                                 rootUiState.value.status != RootAccessProbe.Status.CHECKING,
                             onActionClick = ::onRecordButtonClicked,
-                            audioOnly = recordState.audioOnly,
-                            audioOnlyEnabled = recordState.recordingState == RecordingState.IDLE &&
-                                recordState.countdownSeconds == null,
-                            onAudioOnlyChanged = ::setAudioOnly,
-                            audioFileFormat = recordState.audioFileFormat,
-                            onAudioFileFormatSelected = ::setAudioFileFormat,
-                            audio24Bit = recordState.audio24Bit,
-                            onAudio24BitChanged = ::setAudio24Bit,
                         )
                     },
                     settingsContent = {
@@ -252,6 +244,12 @@ class MainActivity : ComponentActivity() {
                                 .coerceAtLeast(0),
                             selectedOrientationIndex = settingsState.selectedOrientation,
                             optionsEnabled = optionsEnabled,
+                            audioOnly = recordState.audioOnly,
+                            onAudioOnlyChanged = ::setAudioOnly,
+                            audioFileFormat = recordState.audioFileFormat,
+                            onAudioFileFormatSelected = ::setAudioFileFormat,
+                            audio24Bit = recordState.audio24Bit,
+                            onAudio24BitChanged = ::setAudio24Bit,
                             onThemeSelected = { index ->
                                 val themeMode = ThemeMode.normalize(index)
                                 updateAppUiState { it.copy(selectedThemeMode = themeMode) }

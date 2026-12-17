@@ -102,6 +102,12 @@ internal fun SettingsScreen(
     selectedNamingPatternIndex: Int,
     selectedOrientationIndex: Int,
     optionsEnabled: Boolean,
+    audioOnly: Boolean,
+    onAudioOnlyChanged: (Boolean) -> Unit,
+    audioFileFormat: Int,
+    onAudioFileFormatSelected: (Int) -> Unit,
+    audio24Bit: Boolean,
+    onAudio24BitChanged: (Boolean) -> Unit,
     onThemeSelected: (Int) -> Unit,
     onEnablePredictiveBackChanged: (Boolean) -> Unit,
     onFloatingBottomBarChanged: (Boolean) -> Unit,
@@ -220,6 +226,20 @@ internal fun SettingsScreen(
             context.getString(R.string.audio_microphone),
             context.getString(R.string.audio_internal),
             context.getString(R.string.audio_both),
+        )
+    }
+    // Ordered like the RecordingOptions.AUDIO_FILE_* values.
+    val audioFileFormatOptions = remember(context) {
+        listOf(
+            context.getString(R.string.audio_file_wav),
+            context.getString(R.string.audio_file_flac),
+            context.getString(R.string.audio_file_m4a),
+        )
+    }
+    val audioBitDepthOptions = remember(context) {
+        listOf(
+            context.getString(R.string.audio_bit_depth_16),
+            context.getString(R.string.audio_bit_depth_24),
         )
     }
     val sampleRateOptions = remember(context) {
@@ -411,6 +431,37 @@ internal fun SettingsScreen(
                             onExpandedChange = { settingsPopupExpanded = it },
                             onSelected = onAudioBitrateSelected,
                         )
+                        SwitchPreference(
+                            title = stringResource(R.string.audio_only),
+                            summary = stringResource(R.string.audio_only_summary),
+                            checked = audioOnly,
+                            enabled = optionsEnabled,
+                            onCheckedChange = onAudioOnlyChanged,
+                        )
+                        if (audioOnly) {
+                            SelectablePreference(
+                                title = stringResource(R.string.audio_file_format),
+                                items = audioFileFormatOptions,
+                                selectedIndex = audioFileFormat,
+                                enabled = optionsEnabled,
+                                predictiveBackEnabled = enablePredictiveBack,
+                                dismissRequestKey = popupDismissRequestKey,
+                                onExpandedChange = { settingsPopupExpanded = it },
+                                onSelected = onAudioFileFormatSelected,
+                            )
+                            if (audioFileFormat != RecordingOptions.AUDIO_FILE_M4A) {
+                                SelectablePreference(
+                                    title = stringResource(R.string.audio_bit_depth),
+                                    items = audioBitDepthOptions,
+                                    selectedIndex = if (audio24Bit) 1 else 0,
+                                    enabled = optionsEnabled,
+                                    predictiveBackEnabled = enablePredictiveBack,
+                                    dismissRequestKey = popupDismissRequestKey,
+                                    onExpandedChange = { settingsPopupExpanded = it },
+                                    onSelected = { onAudio24BitChanged(it == 1) },
+                                )
+                            }
+                        }
                         SwitchPreference(
                             title = stringResource(R.string.force_16_by_9_letterboxing),
                             summary = stringResource(

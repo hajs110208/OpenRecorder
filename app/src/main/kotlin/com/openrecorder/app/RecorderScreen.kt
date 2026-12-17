@@ -43,8 +43,6 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -55,13 +53,6 @@ internal fun RecorderScreen(
     countdownSeconds: Int?,
     actionEnabled: Boolean,
     onActionClick: () -> Unit,
-    audioOnly: Boolean,
-    audioOnlyEnabled: Boolean,
-    onAudioOnlyChanged: (Boolean) -> Unit,
-    audioFileFormat: Int,
-    onAudioFileFormatSelected: (Int) -> Unit,
-    audio24Bit: Boolean,
-    onAudio24BitChanged: (Boolean) -> Unit,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
 
@@ -103,52 +94,6 @@ internal fun RecorderScreen(
                     enabled = actionEnabled,
                     onClick = onActionClick,
                 )
-            }
-
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
-                        .padding(top = 12.dp),
-                    insideMargin = PaddingValues(0.dp),
-                ) {
-                    SwitchPreference(
-                        checked = audioOnly,
-                        onCheckedChange = onAudioOnlyChanged,
-                        title = stringResource(R.string.audio_only),
-                        summary = stringResource(R.string.audio_only_summary),
-                        enabled = audioOnlyEnabled,
-                    )
-                    if (audioOnly) {
-                        OverlayDropdownPreference(
-                            title = stringResource(R.string.audio_file_format),
-                            summary = stringResource(R.string.audio_file_format_summary),
-                            // Ordered like the RecordingOptions.AUDIO_FILE_* values.
-                            items = listOf(
-                                stringResource(R.string.audio_file_wav),
-                                stringResource(R.string.audio_file_flac),
-                                stringResource(R.string.audio_file_m4a),
-                            ),
-                            selectedIndex = audioFileFormat,
-                            onSelectedIndexChange = onAudioFileFormatSelected,
-                            enabled = audioOnlyEnabled,
-                        )
-                        if (audioFileFormat != RecordingOptions.AUDIO_FILE_M4A) {
-                            OverlayDropdownPreference(
-                                title = stringResource(R.string.audio_bit_depth),
-                                summary = stringResource(R.string.audio_bit_depth_summary),
-                                items = listOf(
-                                    stringResource(R.string.audio_bit_depth_16),
-                                    stringResource(R.string.audio_bit_depth_24),
-                                ),
-                                selectedIndex = if (audio24Bit) 1 else 0,
-                                onSelectedIndexChange = { onAudio24BitChanged(it == 1) },
-                                enabled = audioOnlyEnabled,
-                            )
-                        }
-                    }
-                }
             }
         }
     }
