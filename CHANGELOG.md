@@ -1,3 +1,9 @@
+## [1.0.0-dev.8](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-17)
+
+### ✨ New Features
+
+* 한국어 번역 추가 ([4144ab7](https://github.com/hajs110208/OpenRecorder/commit/4144ab7a0dbfaaf963988fad26ffcffdbe7d7079))
+
 ## [1.0.0-dev.7](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-17)
 
 ### ✨ New Features
