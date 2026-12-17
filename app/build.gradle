@@ -12,7 +12,7 @@ android {
         minSdk 29
         targetSdk 36
         versionCode 10000
-        versionName '1.0.0-dev.2'
+        versionName '1.0.0-dev.3'
     }
 
     // Release signing is configured by CI. Without these variables the release APK stays unsigned.

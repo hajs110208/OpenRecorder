@@ -1,3 +1,9 @@
+## [1.0.0-dev.3](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-17)
+
+### ✨ New Features
+
+* add 24-bit option for microphone-only lossless recording ([92acd97](https://github.com/hajs110208/OpenRecorder/commit/92acd9724c7780f52675542446d62fb1d9b0d6c4))
+
 ## [1.0.0-dev.2](https://github.com/hajs110208/OpenRecorder/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-16)
 
 ### ✨ New Features
