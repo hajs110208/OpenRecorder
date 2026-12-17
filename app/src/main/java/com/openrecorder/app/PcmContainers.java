@@ -11,18 +11,21 @@ final class PcmContainers {
     static final int WAV_HEADER_BYTES = 44;
     /** RIFF stores sizes in 32 bits, which caps the sample data just below 4 GiB. */
     static final long WAV_MAX_DATA_BYTES = 0xFFFFFFFFL - WAV_HEADER_BYTES;
+    private static final int PCM_24_SCALE = 1 << 23;
 
     private static final int FLAC_TOTAL_SAMPLES_OFFSET = 21;
 
     private PcmContainers() {
     }
 
-    /** A canonical 16-bit PCM WAV header. */
-    static ByteBuffer wavHeader(int sampleRate, int channelCount, long dataBytes) {
-        int blockAlign = channelCount * 2;
+    /** A canonical integer PCM WAV header for 16 or 24 bits per sample. */
+    static ByteBuffer wavHeader(
+            int sampleRate, int channelCount, int bitsPerSample, long dataBytes) {
+        int blockAlign = channelCount * bitsPerSample / 8;
         ByteBuffer header = ByteBuffer.allocate(WAV_HEADER_BYTES).order(ByteOrder.LITTLE_ENDIAN);
         header.put("RIFF".getBytes(StandardCharsets.US_ASCII));
-        header.putInt((int) (dataBytes + WAV_HEADER_BYTES - 8));
+        // RIFF chunks are padded to an even length, which only the outer size counts.
+        header.putInt((int) (dataBytes + (dataBytes & 1) + WAV_HEADER_BYTES - 8));
         header.put("WAVE".getBytes(StandardCharsets.US_ASCII));
         header.put("fmt ".getBytes(StandardCharsets.US_ASCII));
         header.putInt(16);
@@ -31,11 +34,30 @@ final class PcmContainers {
         header.putInt(sampleRate);
         header.putInt(sampleRate * blockAlign);
         header.putShort((short) blockAlign);
-        header.putShort((short) 16);
+        header.putShort((short) bitsPerSample);
         header.put("data".getBytes(StandardCharsets.US_ASCII));
         header.putInt((int) dataBytes);
         header.flip();
         return header;
+    }
+
+    /** Appends one float sample in [-1, 1] as packed little-endian 24-bit PCM. */
+    static void putPcm24(ByteBuffer target, float sample) {
+        int value = Math.max(-PCM_24_SCALE,
+                Math.min(PCM_24_SCALE - 1, Math.round(sample * PCM_24_SCALE)));
+        target.put((byte) value);
+        target.put((byte) (value >> 8));
+        target.put((byte) (value >> 16));
+    }
+
+    /** Bits per sample declared by a buffer starting with a FLAC marker and STREAMINFO. */
+    static int flacBitsPerSample(ByteBuffer header) {
+        int start = header.position();
+        if (header.remaining() <= FLAC_TOTAL_SAMPLES_OFFSET) {
+            return 0;
+        }
+        return (((header.get(start + 20) & 0x01) << 4)
+                | ((header.get(start + 21) & 0xF0) >>> 4)) + 1;
     }
 
     /**

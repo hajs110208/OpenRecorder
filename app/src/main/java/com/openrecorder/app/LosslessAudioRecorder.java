@@ -24,9 +24,13 @@ import java.nio.channels.FileChannel;
 import java.util.function.Consumer;
 
 /**
- * Records 16-bit PCM to a WAV or FLAC file for sound-only recordings. Internal audio is captured
- * in stereo. When the microphone is recorded as well, it is mixed into the same file, because
- * neither container holds a second track.
+ * Records PCM to a WAV or FLAC file for sound-only recordings. Internal audio is captured in
+ * stereo. When the microphone is recorded as well, it is mixed into the same file, because neither
+ * container holds a second track.
+ *
+ * <p>24 bits are offered for the microphone alone: playback capture only delivers 16-bit audio.
+ * The microphone is then read as float, and how much of that precision is real depends on the
+ * device's audio hardware and driver.
  */
 final class LosslessAudioRecorder {
     private static final String TAG = "LosslessAudioRecorder";
@@ -41,6 +45,9 @@ final class LosslessAudioRecorder {
     private final boolean capturePlayback;
     private final boolean includeMicrophone;
     private final boolean flac;
+    private final boolean highResolution;
+    /** Size of one sample as it is handed to the file or the encoder. */
+    private final int bytesPerSample;
     private final int sampleRate;
     private final int channelCount;
     private final AudioTimestamp captureTimestamp = new AudioTimestamp();
@@ -73,7 +80,8 @@ final class LosslessAudioRecorder {
             MediaProjection projection,
             AudioSource audioSource,
             int sampleRate,
-            boolean flac) {
+            boolean flac,
+            boolean highResolution) {
         this.context = context.getApplicationContext();
         this.projection = projection;
         this.capturePlayback = audioSource.usesInternalAudio();
@@ -84,6 +92,9 @@ final class LosslessAudioRecorder {
         this.sampleRate = RecordingOptions.normalizeSampleRate(sampleRate);
         this.channelCount = capturePlayback ? 2 : 1;
         this.flac = flac;
+        this.highResolution = highResolution && !capturePlayback;
+        // The FLAC encoder takes float input for 24 bits, while WAV stores packed integers.
+        this.bytesPerSample = !this.highResolution ? 2 : flac ? 4 : 3;
     }
 
     /** Listeners are called from the capture thread. */
@@ -127,7 +138,12 @@ final class LosslessAudioRecorder {
                 MediaFormat format = MediaFormat.createAudioFormat(
                         MediaFormat.MIMETYPE_AUDIO_FLAC, sampleRate, channelCount);
                 format.setInteger(MediaFormat.KEY_FLAC_COMPRESSION_LEVEL, FLAC_COMPRESSION_LEVEL);
-                format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, READ_FRAMES * channelCount * 2);
+                format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE,
+                        READ_FRAMES * channelCount * bytesPerSample);
+                if (highResolution) {
+                    format.setInteger(
+                            MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_FLOAT);
+                }
                 codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_FLAC);
                 codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
                 codec.start();
@@ -163,7 +179,7 @@ final class LosslessAudioRecorder {
         this.timeline = timeline;
         if (!flac) {
             // Sizes are filled in once the recording ends.
-            append(PcmContainers.wavHeader(sampleRate, channelCount, 0L));
+            append(PcmContainers.wavHeader(sampleRate, channelCount, bitsPerSample(), 0L));
         }
         startRecords();
         started = true;
@@ -172,9 +188,17 @@ final class LosslessAudioRecorder {
         worker.start();
     }
 
+    private int bitsPerSample() {
+        return highResolution ? 24 : 16;
+    }
+
+    private int captureEncoding() {
+        return highResolution ? AudioFormat.ENCODING_PCM_FLOAT : AudioFormat.ENCODING_PCM_16BIT;
+    }
+
     private AudioFormat captureFormat(int channelMask) {
         return new AudioFormat.Builder()
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setEncoding(captureEncoding())
                 .setSampleRate(sampleRate)
                 .setChannelMask(channelMask)
                 .build();
@@ -182,7 +206,7 @@ final class LosslessAudioRecorder {
 
     private int bufferSize(int channelMask) throws IOException {
         int minimumBuffer = AudioRecord.getMinBufferSize(
-                sampleRate, channelMask, AudioFormat.ENCODING_PCM_16BIT);
+                sampleRate, channelMask, captureEncoding());
         if (minimumBuffer <= 0) {
             throw new IOException("Unsupported audio capture configuration");
         }
@@ -239,7 +263,10 @@ final class LosslessAudioRecorder {
     private void capture() throws IOException, InterruptedException {
         AudioRecord primary = capturePlayback ? playbackRecord : microphoneRecord;
         boolean mixing = capturePlayback && includeMicrophone;
-        short[] samples = new short[READ_FRAMES * channelCount];
+        short[] samples = highResolution ? null : new short[READ_FRAMES * channelCount];
+        float[] floatSamples = highResolution ? new float[READ_FRAMES * channelCount] : null;
+        ByteBuffer pcm = ByteBuffer.allocate(READ_FRAMES * channelCount * bytesPerSample)
+                .order(ByteOrder.LITTLE_ENDIAN);
         short[] microphone = mixing ? new short[READ_FRAMES] : null;
 
         while (running && !sizeLimitReached) {
@@ -251,7 +278,10 @@ final class LosslessAudioRecorder {
             if (!running) {
                 break;
             }
-            int count = primary.read(samples, 0, samples.length, AudioRecord.READ_BLOCKING);
+            int count = highResolution
+                    ? primary.read(
+                            floatSamples, 0, floatSamples.length, AudioRecord.READ_BLOCKING)
+                    : primary.read(samples, 0, samples.length, AudioRecord.READ_BLOCKING);
             if (count <= 0) {
                 if (paused) continue;
                 if (!running) break;
@@ -273,7 +303,18 @@ final class LosslessAudioRecorder {
                 frames = Math.min(frames, microphoneCount);
                 mix(samples, microphone, frames);
             }
-            writeIncludedFrames(samples, frames, startNanos);
+            pcm.clear();
+            int sampleCount = frames * channelCount;
+            for (int index = 0; index < sampleCount; index++) {
+                if (!highResolution) {
+                    pcm.putShort(samples[index]);
+                } else if (flac) {
+                    pcm.putFloat(floatSamples[index]);
+                } else {
+                    PcmContainers.putPcm24(pcm, floatSamples[index]);
+                }
+            }
+            writeIncludedFrames(pcm, frames, startNanos);
         }
     }
 
@@ -289,7 +330,7 @@ final class LosslessAudioRecorder {
     }
 
     /** Writes only the parts of a buffer that were not captured while paused or after stopping. */
-    private void writeIncludedFrames(short[] samples, int frames, long startNanos)
+    private void writeIncludedFrames(ByteBuffer pcm, int frames, long startNanos)
             throws IOException {
         long endNanos = startNanos + AudioFrameClock.framesToNanos(frames, sampleRate);
         long cursorNanos = startNanos;
@@ -302,7 +343,7 @@ final class LosslessAudioRecorder {
             int from = frameOffset(range.startNanos, startNanos, frames);
             int to = frameOffset(range.endNanos, startNanos, frames);
             if (to > from) {
-                writeFrames(samples, from, to - from);
+                writeFrames(pcm, from, to - from);
             }
             if (range.endNanos <= cursorNanos) {
                 return;
@@ -317,18 +358,17 @@ final class LosslessAudioRecorder {
         return (int) Math.min(frames, offset);
     }
 
-    private void writeFrames(short[] samples, int fromFrame, int frames) throws IOException {
-        int frameBytes = channelCount * 2;
+    private void writeFrames(ByteBuffer source, int fromFrame, int frames) throws IOException {
+        int frameBytes = channelCount * bytesPerSample;
         if (!flac) {
-            long room = (PcmContainers.WAV_MAX_DATA_BYTES - framesWritten * frameBytes)
-                    / frameBytes;
+            long room = PcmContainers.WAV_MAX_DATA_BYTES / frameBytes - framesWritten;
             if (frames > room) {
                 frames = (int) room;
                 sizeLimitReached = true;
             }
         }
-        ByteBuffer pcm = ByteBuffer.allocate(frames * frameBytes).order(ByteOrder.LITTLE_ENDIAN);
-        pcm.asShortBuffer().put(samples, fromFrame * channelCount, frames * channelCount);
+        ByteBuffer pcm = ByteBuffer.wrap(
+                source.array(), fromFrame * frameBytes, frames * frameBytes).slice();
         if (flac) {
             encode(pcm, frames);
         } else {
@@ -344,7 +384,7 @@ final class LosslessAudioRecorder {
     }
 
     private void encode(ByteBuffer pcm, int frames) throws IOException {
-        int frameBytes = channelCount * 2;
+        int frameBytes = channelCount * bytesPerSample;
         int remaining = frames;
         int polls = 0;
         while (remaining > 0) {
@@ -408,11 +448,20 @@ final class LosslessAudioRecorder {
                     data.limit(codecBufferInfo.offset + codecBufferInfo.size);
                     // Encoders normally emit the stream header first. If one only reports it in
                     // the output format, write it before the first audio frame.
-                    if (outputPosition == 0L && !startsWithFlacMarker(data)) {
-                        if (flacHeader == null) {
+                    if (outputPosition == 0L) {
+                        boolean inline = startsWithFlacMarker(data);
+                        if (!inline && flacHeader == null) {
                             throw new IOException("FLAC encoder did not provide a stream header");
                         }
-                        append(ByteBuffer.wrap(flacHeader));
+                        ByteBuffer header = inline ? data : ByteBuffer.wrap(flacHeader);
+                        // An encoder without float support would misread the input as 16-bit.
+                        if (PcmContainers.flacBitsPerSample(header) != bitsPerSample()) {
+                            throw new IOException(
+                                    "FLAC encoder cannot write " + bitsPerSample() + "-bit audio");
+                        }
+                        if (!inline) {
+                            append(header);
+                        }
                     }
                     append(data);
                 }
@@ -450,8 +499,12 @@ final class LosslessAudioRecorder {
             drainCodec(true);
             PcmContainers.writeFlacTotalSamples(output, framesWritten);
         } else {
+            long dataBytes = framesWritten * channelCount * bytesPerSample;
+            if ((dataBytes & 1) != 0) {
+                append(ByteBuffer.wrap(new byte[1]));
+            }
             PcmContainers.writeFully(output, PcmContainers.wavHeader(
-                    sampleRate, channelCount, framesWritten * channelCount * 2L), 0L);
+                    sampleRate, channelCount, bitsPerSample(), dataBytes), 0L);
         }
         output.force(false);
         finalized = true;

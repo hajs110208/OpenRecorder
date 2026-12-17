@@ -211,6 +211,10 @@
     <string name="audio_file_wav">WAV</string>
     <string name="audio_file_flac">FLAC</string>
     <string name="audio_file_m4a">M4A (AAC)</string>
+    <string name="audio_bit_depth">Bit depth</string>
+    <string name="audio_bit_depth_summary">24-bit applies to microphone-only recordings. The actual precision depends on the device.</string>
+    <string name="audio_bit_depth_16">16-bit</string>
+    <string name="audio_bit_depth_24">24-bit</string>
     <string name="audio_only_needs_source">Choose an audio source in Settings first.</string>
     <string name="notification_recording_text">Recording in progress.</string>
     <string name="notification_paused_time">Paused • %1$s</string>

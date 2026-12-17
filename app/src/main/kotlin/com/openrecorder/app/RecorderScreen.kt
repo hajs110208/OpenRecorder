@@ -60,6 +60,8 @@ internal fun RecorderScreen(
     onAudioOnlyChanged: (Boolean) -> Unit,
     audioFileFormat: Int,
     onAudioFileFormatSelected: (Int) -> Unit,
+    audio24Bit: Boolean,
+    onAudio24BitChanged: (Boolean) -> Unit,
 ) {
     val scrollBehavior = MiuixScrollBehavior()
 
@@ -132,6 +134,19 @@ internal fun RecorderScreen(
                             onSelectedIndexChange = onAudioFileFormatSelected,
                             enabled = audioOnlyEnabled,
                         )
+                        if (audioFileFormat != RecordingOptions.AUDIO_FILE_M4A) {
+                            OverlayDropdownPreference(
+                                title = stringResource(R.string.audio_bit_depth),
+                                summary = stringResource(R.string.audio_bit_depth_summary),
+                                items = listOf(
+                                    stringResource(R.string.audio_bit_depth_16),
+                                    stringResource(R.string.audio_bit_depth_24),
+                                ),
+                                selectedIndex = if (audio24Bit) 1 else 0,
+                                onSelectedIndexChange = { onAudio24BitChanged(it == 1) },
+                                enabled = audioOnlyEnabled,
+                            )
+                        }
                     }
                 }
             }

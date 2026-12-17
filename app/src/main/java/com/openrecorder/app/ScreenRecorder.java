@@ -62,6 +62,7 @@ final class ScreenRecorder {
     private final boolean showTouches;
     private final boolean audioOnly;
     private final int audioFileFormat;
+    private final boolean audio24Bit;
     private final Listener listener;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final MediaProjection.Callback projectionCallback;
@@ -112,9 +113,11 @@ final class ScreenRecorder {
             boolean showTouches,
             boolean audioOnly,
             int audioFileFormat,
+            boolean audio24Bit,
             Listener listener) {
         this.context = context.getApplicationContext();
         this.audioOnly = audioOnly;
+        this.audio24Bit = audio24Bit;
         this.audioFileFormat = RecordingOptions.normalizeAudioFileFormat(audioFileFormat);
         // Root features only concern the video, so they are ignored when recording sound alone.
         this.rootCapture = rootCapture && !audioOnly;
@@ -261,7 +264,8 @@ final class ScreenRecorder {
                     projection,
                     audioSource,
                     audioSampleRate,
-                    audioFileFormat == RecordingOptions.AUDIO_FILE_FLAC);
+                    audioFileFormat == RecordingOptions.AUDIO_FILE_FLAC,
+                    audio24Bit);
             // Reaching the WAV size limit ends the recording like any other stop.
             losslessRecorder.setListeners(
                     listener::onRecorderError, listener::onProjectionStopped);

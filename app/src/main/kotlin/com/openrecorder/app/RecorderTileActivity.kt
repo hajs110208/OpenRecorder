@@ -173,6 +173,7 @@ class RecorderTileActivity : ComponentActivity() {
             recorderPreferences.loadShowTouches(),
             recorderPreferences.loadAudioOnly(),
             recorderPreferences.loadAudioFileFormat(),
+            recorderPreferences.loadAudio24Bit(),
             SystemClock.elapsedRealtime() + countdownMillis,
         )
 

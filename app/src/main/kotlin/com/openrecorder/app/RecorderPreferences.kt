@@ -119,6 +119,12 @@ internal class RecorderPreferences(context: Context) {
             .apply()
     }
 
+    fun loadAudio24Bit(): Boolean = preferences.getBoolean(KEY_AUDIO_24_BIT, false)
+
+    fun saveAudio24Bit(value: Boolean) {
+        preferences.edit().putBoolean(KEY_AUDIO_24_BIT, value).apply()
+    }
+
     fun loadSampleRate(): Int = RecordingOptions.normalizeSampleRate(
         preferences.getInt(KEY_SAMPLE_RATE, RecordingOptions.DEFAULT_SAMPLE_RATE),
     )
@@ -240,6 +246,7 @@ internal class RecorderPreferences(context: Context) {
         const val KEY_AUDIO_SOURCE = "audio_source"
         const val KEY_AUDIO_ONLY = "audio_only"
         const val KEY_AUDIO_FILE_FORMAT = "audio_file_format"
+        const val KEY_AUDIO_24_BIT = "audio_24_bit"
         const val KEY_SAMPLE_RATE = "sample_rate"
         const val KEY_AUDIO_BITRATE = "audio_bitrate"
         const val KEY_VIDEO_BITRATE = "video_bitrate"

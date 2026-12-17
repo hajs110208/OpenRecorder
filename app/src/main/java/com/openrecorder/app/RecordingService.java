@@ -50,6 +50,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
     private static final String EXTRA_RESULT_CODE = "result_code";
     private static final String EXTRA_AUDIO_ONLY = "audio_only";
     private static final String EXTRA_AUDIO_FILE_FORMAT = "audio_file_format";
+    private static final String EXTRA_AUDIO_24_BIT = "audio_24_bit";
     private static final String EXTRA_ROOT_CAPTURE = "root_capture";
     private static final String EXTRA_SHOW_TOUCHES = "show_touches";
     private static final String EXTRA_RESULT_DATA = "result_data";
@@ -119,11 +120,13 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
             boolean showTouches,
             boolean audioOnly,
             int audioFileFormat,
+            boolean audio24Bit,
             long startAtElapsedRealtime) {
         return new Intent(context, RecordingService.class)
                 .setAction(ACTION_START)
                 .putExtra(EXTRA_RESULT_CODE, resultCode)
                 .putExtra(EXTRA_AUDIO_ONLY, audioOnly)
+                .putExtra(EXTRA_AUDIO_24_BIT, audio24Bit)
                 .putExtra(EXTRA_AUDIO_FILE_FORMAT,
                         RecordingOptions.normalizeAudioFileFormat(audioFileFormat))
                 .putExtra(EXTRA_ROOT_CAPTURE, rootCapture)
@@ -320,6 +323,7 @@ public class RecordingService extends Service implements ScreenRecorder.Listener
                     intent.getBooleanExtra(EXTRA_SHOW_TOUCHES, false),
                     audioOnly,
                     audioFileFormat,
+                    intent.getBooleanExtra(EXTRA_AUDIO_24_BIT, false),
                     this);
             recorder = pendingRecorder;
 
