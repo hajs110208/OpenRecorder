@@ -4,19 +4,18 @@
 set -euo pipefail
 
 version="$1"
-IFS=. read -r major minor patch <<< "${version%%-*}"
-
-if (( minor > 99 || patch > 99 )); then
-  echo "Minor and patch must be below 100 to fit versionCode: $version" >&2
-  exit 1
-fi
 if [[ -z "${KEYSTORE_FILE:-}" ]]; then
   echo "KEYSTORE_FILE is not set; refusing to release an unsigned APK." >&2
   exit 1
 fi
 
-# 1.0.0 -> 10000, 1.2.3 -> 10203. A prerelease shares the code of its final version.
-code=$(( major * 10000 + minor * 100 + patch ))
+# 10000 plus the number of commits, so it grows with every change whatever the version name is.
+# A shallow clone would undercount and produce a code that devices reject as a downgrade.
+if [[ "$(git rev-parse --is-shallow-repository)" != "false" ]]; then
+  echo "Full git history is required to compute versionCode." >&2
+  exit 1
+fi
+code=$(( 10000 + $(git rev-list --count HEAD) ))
 
 # Kept as literals so tools such as F-Droid can read them from build.gradle.
 sed -i -E \
