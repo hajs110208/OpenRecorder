@@ -139,7 +139,12 @@ class MainActivity : ComponentActivity() {
             ),
         )
         recordScreenUiState = mutableStateOf(
-            RecordScreenUiState(recordingState = RecordingState.get()),
+            RecordScreenUiState(
+                recordingState = RecordingState.get(),
+                audioOnly = recorderPreferences.loadAudioOnly(),
+                audioFileFormat = recorderPreferences.loadAudioFileFormat(),
+                audio24Bit = recorderPreferences.loadAudio24Bit(),
+            ),
         )
         recordingSettingsUiState = mutableStateOf(
             RecordingSettingsUiState(
@@ -239,6 +244,12 @@ class MainActivity : ComponentActivity() {
                                 .coerceAtLeast(0),
                             selectedOrientationIndex = settingsState.selectedOrientation,
                             optionsEnabled = optionsEnabled,
+                            audioOnly = recordState.audioOnly,
+                            onAudioOnlyChanged = ::setAudioOnly,
+                            audioFileFormat = recordState.audioFileFormat,
+                            onAudioFileFormatSelected = ::setAudioFileFormat,
+                            audio24Bit = recordState.audio24Bit,
+                            onAudio24BitChanged = ::setAudio24Bit,
                             onThemeSelected = { index ->
                                 val themeMode = ThemeMode.normalize(index)
                                 updateAppUiState { it.copy(selectedThemeMode = themeMode) }
@@ -520,7 +531,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openRecording(recording: RecordingItem) {
         val viewIntent = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(recording.uri, VIDEO_MIME_TYPE)
+            .setDataAndType(recording.uri, recording.mimeType)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try {
             startActivity(viewIntent)
@@ -537,7 +548,7 @@ class MainActivity : ComponentActivity() {
         val shareIntent = Intent(
             if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE,
         ).apply {
-            type = VIDEO_MIME_TYPE
+            type = selectedRecordings.map(RecordingItem::mimeType).distinct().singleOrNull() ?: "*/*"
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (uris.size == 1) {
                 putExtra(Intent.EXTRA_STREAM, uris.first())
@@ -671,6 +682,32 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private fun setAudioOnly(audioOnly: Boolean) {
+        recorderPreferences.saveAudioOnly(audioOnly)
+        updateRecordScreenUiState { it.copy(audioOnly = audioOnly) }
+        // "No audio" would leave nothing to record, so start with the microphone.
+        if (audioOnly &&
+            recordingSettingsUiState.value.selectedAudioSource == AudioSource.NONE
+        ) {
+            recorderPreferences.saveAudioSource(AudioSource.MICROPHONE)
+            updateRecordingSettingsUiState {
+                it.copy(selectedAudioSource = AudioSource.MICROPHONE)
+            }
+        }
+    }
+
+    private fun setAudioFileFormat(format: Int) {
+        recorderPreferences.saveAudioFileFormat(format)
+        updateRecordScreenUiState {
+            it.copy(audioFileFormat = recorderPreferences.loadAudioFileFormat())
+        }
+    }
+
+    private fun setAudio24Bit(audio24Bit: Boolean) {
+        recorderPreferences.saveAudio24Bit(audio24Bit)
+        updateRecordScreenUiState { it.copy(audio24Bit = audio24Bit) }
+    }
+
     private fun onRecordButtonClicked() {
         if (rootUiState.value.status == RootAccessProbe.Status.CHECKING) return
         val state = recordScreenUiState.value
@@ -693,7 +730,12 @@ class MainActivity : ComponentActivity() {
 
     private fun ensureAudioPermissionAndRequestCapture() {
         val state = recordingSettingsUiState.value
-        if (!ScreenRecorder.isVideoCodecSupported(state.selectedVideoCodec)) {
+        val audioOnly = recorderPreferences.loadAudioOnly()
+        if (audioOnly && state.selectedAudioSource == AudioSource.NONE) {
+            showToast(R.string.audio_only_needs_source, Toast.LENGTH_LONG)
+            return
+        }
+        if (!audioOnly && !ScreenRecorder.isVideoCodecSupported(state.selectedVideoCodec)) {
             showUnsupportedVideoCodec(state.selectedVideoCodec)
             return
         }
@@ -738,9 +780,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestCapturePermission() {
+        val audioOnly = recorderPreferences.loadAudioOnly()
+        if (audioOnly && !recordingSettingsUiState.value.selectedAudioSource.usesInternalAudio()) {
+            scheduleRecording(RESULT_OK, null)
+            return
+        }
         try {
             // Root always mirrors the entire display; do not offer per-app capture.
-            val captureIntent = if (recorderPreferences.loadRootCapture() &&
+            val captureIntent = if (!audioOnly && recorderPreferences.loadRootCapture() &&
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
             ) {
                 projectionManager.createScreenCaptureIntent(
@@ -763,7 +810,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun scheduleRecording(resultCode: Int, projectionData: Intent) {
+    private fun scheduleRecording(resultCode: Int, projectionData: Intent?) {
         val state = recordingSettingsUiState.value
         val countdownMillis = state.selectedCountdownSeconds.toLong() * 1_000L
         val recordingStartTime = SystemClock.elapsedRealtime() + countdownMillis
@@ -784,6 +831,9 @@ class MainActivity : ComponentActivity() {
             state.selectedOrientation,
             recorderPreferences.loadRootCapture(),
             recorderPreferences.loadShowTouches(),
+            recorderPreferences.loadAudioOnly(),
+            recorderPreferences.loadAudioFileFormat(),
+            recorderPreferences.loadAudio24Bit(),
             recordingStartTime,
         )
 
@@ -916,7 +966,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val COUNTDOWN_TICK_MILLIS = 250L
-        const val VIDEO_MIME_TYPE = "video/mp4"
 
         val AUDIO_SOURCES = listOf(
             AudioSource.NONE,
@@ -930,6 +979,7 @@ class MainActivity : ComponentActivity() {
             RecordingOptions.AUDIO_BITRATE_128_KBPS,
             RecordingOptions.AUDIO_BITRATE_192_KBPS,
             RecordingOptions.AUDIO_BITRATE_256_KBPS,
+            RecordingOptions.AUDIO_BITRATE_320_KBPS,
         )
 
         val VIDEO_BITRATES = listOf(
@@ -985,6 +1035,9 @@ private data class AppUiState(
 private data class RecordScreenUiState(
     val recordingState: Int,
     val countdownSeconds: Int? = null,
+    val audioOnly: Boolean = false,
+    val audioFileFormat: Int = RecordingOptions.DEFAULT_AUDIO_FILE_FORMAT,
+    val audio24Bit: Boolean = false,
 )
 
 @Immutable

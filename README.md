@@ -7,9 +7,10 @@ An open-source screen recorder for Android with internal audio and a modern inte
 ### Recording
 
 - Record your screen to MP4 files saved in `Movies/Open Recorder`
+- **Audio only:** record the microphone, internal audio, or both without video, to WAV (default), FLAC or M4A files saved in `Music/Open Recorder`. WAV and FLAC store PCM without lossy compression (16-bit, or optionally 24-bit for microphone-only recordings), internal audio in stereo, with the microphone mixed into the same track when both are recorded. A microphone-only recording does not ask for screen capture permission
 - **Audio sources:** no audio, internal audio, microphone, or microphone and internal audio as independent AAC tracks
 - **Audio sample rate:** 44.1 kHz or 48 kHz
-- **Audio bitrate:** 64, 128, 192, or 256 kbps
+- **Audio bitrate:** 64, 128, 192, 256, or 320 kbps (AAC limits a mono track to about 288 kbps at 48 kHz)
 - **Video codec:** H.264 or H.265
 - **Resolution:** native, 2160p, 1440p, 1080p, 720p, or 480p
 - **Frame rate:** automatic, 120, 90, 60, or 30 fps
@@ -43,7 +44,7 @@ An open-source screen recorder for Android with internal audio and a modern inte
 - Dynamic color (Monet) variants of each theme
 - Page scale: adjust the interface from 90% to 110% using a slider
 - Optional predictive back gesture (off by default)
-- Optional floating bottom navigation bar (off by default)
+- Optional floating bottom navigation bar (off by default), with a liquid glass effect on Android 13 or later
 - Settings are saved between sessions
 
 ### Advanced controls (root)
@@ -97,6 +98,7 @@ Standard recording does not require root. The optional advanced controls require
 - Dynamic colors powered by [MaterialKolor](https://github.com/jordond/materialkolor)
 - Navigation and UI are adapted from [AsteriskNG](https://github.com/Asterisk4Magisk/AsteriskNG) (Copyright 2026, AsteriskNG contributors), licensed under GPL-3.0.
 - Root service support powered by [libsu](https://github.com/topjohnwu/libsu) (Core and Service), licensed under Apache-2.0
+- Floating bottom bar from [KernelSU](https://github.com/tiann/KernelSU) v3.3.1 (GPL-3.0), using [Miuix](https://github.com/compose-miuix-ui/miuix) Blur
 See [NOTICE](NOTICE) for full third-party attributions.
 
 ## License

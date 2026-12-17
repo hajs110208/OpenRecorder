@@ -9,7 +9,13 @@ final class RecordingOptions {
     static final int AUDIO_BITRATE_128_KBPS = 128_000;
     static final int AUDIO_BITRATE_192_KBPS = 192_000;
     static final int AUDIO_BITRATE_256_KBPS = 256_000;
+    static final int AUDIO_BITRATE_320_KBPS = 320_000;
     static final int DEFAULT_AUDIO_BITRATE = AUDIO_BITRATE_64_KBPS;
+
+    static final int AUDIO_FILE_WAV = 0;
+    static final int AUDIO_FILE_FLAC = 1;
+    static final int AUDIO_FILE_M4A = 2;
+    static final int DEFAULT_AUDIO_FILE_FORMAT = AUDIO_FILE_WAV;
 
     static final int VIDEO_BITRATE_AUTO = 0;
     static final int VIDEO_BITRATE_4_MBPS = 4_000_000;
@@ -65,10 +71,41 @@ final class RecordingOptions {
         if (value == AUDIO_BITRATE_64_KBPS
                 || value == AUDIO_BITRATE_128_KBPS
                 || value == AUDIO_BITRATE_192_KBPS
-                || value == AUDIO_BITRATE_256_KBPS) {
+                || value == AUDIO_BITRATE_256_KBPS
+                || value == AUDIO_BITRATE_320_KBPS) {
             return value;
         }
         return DEFAULT_AUDIO_BITRATE;
+    }
+
+    /** File format of sound-only recordings. */
+    static int normalizeAudioFileFormat(int value) {
+        return value == AUDIO_FILE_FLAC || value == AUDIO_FILE_M4A
+                ? value
+                : DEFAULT_AUDIO_FILE_FORMAT;
+    }
+
+    static String audioFileExtension(int format) {
+        switch (normalizeAudioFileFormat(format)) {
+            case AUDIO_FILE_FLAC:
+                return ".flac";
+            case AUDIO_FILE_M4A:
+                return ".m4a";
+            default:
+                return ".wav";
+        }
+    }
+
+    static String audioFileMimeType(int format) {
+        switch (normalizeAudioFileFormat(format)) {
+            case AUDIO_FILE_FLAC:
+                return "audio/flac";
+            case AUDIO_FILE_M4A:
+                return "audio/mp4";
+            default:
+                // Android maps the .wav extension to this type.
+                return "audio/x-wav";
+        }
     }
 
     static int normalizeVideoBitrate(int value) {

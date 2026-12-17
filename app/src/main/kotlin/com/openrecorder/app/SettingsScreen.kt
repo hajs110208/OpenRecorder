@@ -102,6 +102,12 @@ internal fun SettingsScreen(
     selectedNamingPatternIndex: Int,
     selectedOrientationIndex: Int,
     optionsEnabled: Boolean,
+    audioOnly: Boolean,
+    onAudioOnlyChanged: (Boolean) -> Unit,
+    audioFileFormat: Int,
+    onAudioFileFormatSelected: (Int) -> Unit,
+    audio24Bit: Boolean,
+    onAudio24BitChanged: (Boolean) -> Unit,
     onThemeSelected: (Int) -> Unit,
     onEnablePredictiveBackChanged: (Boolean) -> Unit,
     onFloatingBottomBarChanged: (Boolean) -> Unit,
@@ -222,6 +228,20 @@ internal fun SettingsScreen(
             context.getString(R.string.audio_both),
         )
     }
+    // Ordered like the RecordingOptions.AUDIO_FILE_* values.
+    val audioFileFormatOptions = remember(context) {
+        listOf(
+            context.getString(R.string.audio_file_wav),
+            context.getString(R.string.audio_file_flac),
+            context.getString(R.string.audio_file_m4a),
+        )
+    }
+    val audioBitDepthOptions = remember(context) {
+        listOf(
+            context.getString(R.string.audio_bit_depth_16),
+            context.getString(R.string.audio_bit_depth_24),
+        )
+    }
     val sampleRateOptions = remember(context) {
         listOf(
             context.getString(R.string.sample_rate_44),
@@ -234,6 +254,7 @@ internal fun SettingsScreen(
             context.getString(R.string.audio_bitrate_128),
             context.getString(R.string.audio_bitrate_192),
             context.getString(R.string.audio_bitrate_256),
+            context.getString(R.string.audio_bitrate_320),
         )
     }
     val videoResolutionOptions = remember(context) {
@@ -359,7 +380,7 @@ internal fun SettingsScreen(
                 }
 
                 item {
-                    SmallTitle(text = stringResource(R.string.section_options))
+                    SmallTitle(text = stringResource(R.string.section_video))
                     PreferenceCard {
                         SelectablePreference(
                             title = stringResource(R.string.video_resolution_label),
@@ -382,54 +403,6 @@ internal fun SettingsScreen(
                             onSelected = onVideoFrameRateSelected,
                         )
                         SelectablePreference(
-                            title = stringResource(R.string.audio_label),
-                            items = audioOptions,
-                            selectedIndex = selectedAudioIndex,
-                            enabled = optionsEnabled,
-                            predictiveBackEnabled = enablePredictiveBack,
-                            dismissRequestKey = popupDismissRequestKey,
-                            onExpandedChange = { settingsPopupExpanded = it },
-                            onSelected = onAudioSelected,
-                        )
-                        SelectablePreference(
-                            title = stringResource(R.string.sample_rate_label),
-                            items = sampleRateOptions,
-                            selectedIndex = selectedSampleRateIndex,
-                            enabled = optionsEnabled,
-                            predictiveBackEnabled = enablePredictiveBack,
-                            dismissRequestKey = popupDismissRequestKey,
-                            onExpandedChange = { settingsPopupExpanded = it },
-                            onSelected = onSampleRateSelected,
-                        )
-                        SelectablePreference(
-                            title = stringResource(R.string.audio_bitrate_label),
-                            items = audioBitrateOptions,
-                            selectedIndex = selectedAudioBitrateIndex,
-                            enabled = optionsEnabled,
-                            predictiveBackEnabled = enablePredictiveBack,
-                            dismissRequestKey = popupDismissRequestKey,
-                            onExpandedChange = { settingsPopupExpanded = it },
-                            onSelected = onAudioBitrateSelected,
-                        )
-                        SwitchPreference(
-                            title = stringResource(R.string.force_16_by_9_letterboxing),
-                            summary = stringResource(
-                                R.string.force_16_by_9_letterboxing_summary,
-                            ),
-                            checked = force16By9Letterboxing,
-                            enabled = optionsEnabled,
-                            onCheckedChange = onForce16By9LetterboxingChanged,
-                        )
-                        SwitchPreference(
-                            title = stringResource(R.string.stop_when_lock_screen),
-                            summary = stringResource(
-                                R.string.stop_when_lock_screen_summary,
-                            ),
-                            checked = stopWhenLockScreen,
-                            enabled = optionsEnabled,
-                            onCheckedChange = onStopWhenLockScreenChanged,
-                        )
-                        SelectablePreference(
                             title = stringResource(R.string.video_bitrate_label),
                             items = videoBitrateOptions,
                             selectedIndex = selectedVideoBitrateIndex,
@@ -450,6 +423,100 @@ internal fun SettingsScreen(
                             onSelected = onVideoCodecSelected,
                         )
                         SelectablePreference(
+                            title = stringResource(R.string.recording_orientation_label),
+                            items = orientationOptions,
+                            selectedIndex = selectedOrientationIndex,
+                            enabled = optionsEnabled,
+                            predictiveBackEnabled = enablePredictiveBack,
+                            dismissRequestKey = popupDismissRequestKey,
+                            onExpandedChange = { settingsPopupExpanded = it },
+                            onSelected = onOrientationSelected,
+                        )
+                        SwitchPreference(
+                            title = stringResource(R.string.force_16_by_9_letterboxing),
+                            summary = stringResource(
+                                R.string.force_16_by_9_letterboxing_summary,
+                            ),
+                            checked = force16By9Letterboxing,
+                            enabled = optionsEnabled,
+                            onCheckedChange = onForce16By9LetterboxingChanged,
+                        )
+                    }
+                }
+
+                item {
+                    SmallTitle(text = stringResource(R.string.section_audio))
+                    PreferenceCard {
+                        SwitchPreference(
+                            title = stringResource(R.string.audio_only),
+                            summary = stringResource(R.string.audio_only_summary),
+                            checked = audioOnly,
+                            enabled = optionsEnabled,
+                            onCheckedChange = onAudioOnlyChanged,
+                        )
+                        SelectablePreference(
+                            title = stringResource(R.string.audio_label),
+                            items = audioOptions,
+                            selectedIndex = selectedAudioIndex,
+                            enabled = optionsEnabled,
+                            predictiveBackEnabled = enablePredictiveBack,
+                            dismissRequestKey = popupDismissRequestKey,
+                            onExpandedChange = { settingsPopupExpanded = it },
+                            onSelected = onAudioSelected,
+                        )
+                        if (audioOnly) {
+                            SelectablePreference(
+                                title = stringResource(R.string.audio_file_format),
+                                items = audioFileFormatOptions,
+                                selectedIndex = audioFileFormat,
+                                enabled = optionsEnabled,
+                                predictiveBackEnabled = enablePredictiveBack,
+                                dismissRequestKey = popupDismissRequestKey,
+                                onExpandedChange = { settingsPopupExpanded = it },
+                                onSelected = onAudioFileFormatSelected,
+                            )
+                        }
+                        SelectablePreference(
+                            title = stringResource(R.string.sample_rate_label),
+                            items = sampleRateOptions,
+                            selectedIndex = selectedSampleRateIndex,
+                            enabled = optionsEnabled,
+                            predictiveBackEnabled = enablePredictiveBack,
+                            dismissRequestKey = popupDismissRequestKey,
+                            onExpandedChange = { settingsPopupExpanded = it },
+                            onSelected = onSampleRateSelected,
+                        )
+                        // One row for sound quality: lossless files have a bit depth, AAC a bitrate.
+                        if (audioOnly && audioFileFormat != RecordingOptions.AUDIO_FILE_M4A) {
+                            SelectablePreference(
+                                title = stringResource(R.string.audio_quality),
+                                items = audioBitDepthOptions,
+                                selectedIndex = if (audio24Bit) 1 else 0,
+                                enabled = optionsEnabled,
+                                predictiveBackEnabled = enablePredictiveBack,
+                                dismissRequestKey = popupDismissRequestKey,
+                                onExpandedChange = { settingsPopupExpanded = it },
+                                onSelected = { onAudio24BitChanged(it == 1) },
+                            )
+                        } else {
+                            SelectablePreference(
+                                title = stringResource(R.string.audio_quality),
+                                items = audioBitrateOptions,
+                                selectedIndex = selectedAudioBitrateIndex,
+                                enabled = optionsEnabled,
+                                predictiveBackEnabled = enablePredictiveBack,
+                                dismissRequestKey = popupDismissRequestKey,
+                                onExpandedChange = { settingsPopupExpanded = it },
+                                onSelected = onAudioBitrateSelected,
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    SmallTitle(text = stringResource(R.string.section_recording))
+                    PreferenceCard {
+                        SelectablePreference(
                             title = stringResource(R.string.recording_countdown_label),
                             items = countdownOptions,
                             selectedIndex = selectedCountdownIndex,
@@ -458,6 +525,15 @@ internal fun SettingsScreen(
                             dismissRequestKey = popupDismissRequestKey,
                             onExpandedChange = { settingsPopupExpanded = it },
                             onSelected = onCountdownSelected,
+                        )
+                        SwitchPreference(
+                            title = stringResource(R.string.stop_when_lock_screen),
+                            summary = stringResource(
+                                R.string.stop_when_lock_screen_summary,
+                            ),
+                            checked = stopWhenLockScreen,
+                            enabled = optionsEnabled,
+                            onCheckedChange = onStopWhenLockScreenChanged,
                         )
                         SelectablePreference(
                             title = stringResource(R.string.naming_pattern_label),
@@ -468,16 +544,6 @@ internal fun SettingsScreen(
                             dismissRequestKey = popupDismissRequestKey,
                             onExpandedChange = { settingsPopupExpanded = it },
                             onSelected = onNamingPatternSelected,
-                        )
-                        SelectablePreference(
-                            title = stringResource(R.string.recording_orientation_label),
-                            items = orientationOptions,
-                            selectedIndex = selectedOrientationIndex,
-                            enabled = optionsEnabled,
-                            predictiveBackEnabled = enablePredictiveBack,
-                            dismissRequestKey = popupDismissRequestKey,
-                            onExpandedChange = { settingsPopupExpanded = it },
-                            onSelected = onOrientationSelected,
                         )
                     }
                 }

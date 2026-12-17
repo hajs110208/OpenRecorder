@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Open Recorder</string>
+    <string name="nav_record">녹화/녹음</string>
+    <string name="nav_settings">옵션</string>
+    <string name="nav_others">기타</string>
+    <string name="advanced_controls">고급 설정</string>
+    <string name="advanced_controls_summary">루트, Shizuku 기능</string>
+    <string name="nav_recordings">녹화/녹음한 파일</string>
+    <string name="record_title">녹화 시작</string>
+    <string name="section_appearance">모양</string>
+    <string name="page_scale_label">메뉴 크기</string>
+    <string name="section_video">동영상</string>
+    <string name="section_audio">소리</string>
+    <string name="section_recording">녹화 중</string>
+    <string name="section_about">정보</string>
+    <string name="about_this_project">이 프로젝트에 대하여</string>
+    <string name="about_tagline">오픈소스 화면 녹화 앱입니다!</string>
+    <string name="about_license">라이선스</string>
+    <string name="about_license_value" translatable="false">GPL-3</string>
+    <string name="about_version">버전</string>
+    <string name="about_version_value" translatable="false">1.0.0-dev.6</string>
+    <string name="version_tap_thanks">Open Recorder를 사용해 주셔서 감사합니다!</string>
+    <string name="open_source_licenses">오픈 소스 라이선스</string>
+    <string name="open_source_license_summary">%1$s, %2$s</string>
+    <string name="navigate_back">뒤로</string>
+    <string name="library_activity_compose" translatable="false">Activity Compose</string>
+    <string name="library_core_ktx" translatable="false">AndroidX Core KTX</string>
+    <string name="library_androidx_annotation" translatable="false">AndroidX Annotation</string>
+    <string name="library_androidx_runtime_components" translatable="false">Additional AndroidX runtime components</string>
+    <string name="library_navigation_event_compose" translatable="false">AndroidX NavigationEvent Compose</string>
+    <string name="library_compose_foundation" translatable="false">Compose Foundation</string>
+    <string name="library_compose_material3_window_size_class" translatable="false">Compose Material 3 Window Size Class</string>
+    <string name="library_compose_runtime" translatable="false">Compose Runtime</string>
+    <string name="library_compose_ui" translatable="false">Compose UI</string>
+    <string name="library_jspecify" translatable="false">JSpecify</string>
+    <string name="library_kotlin_stdlib" translatable="false">Kotlin Standard Library</string>
+    <string name="library_kotlinx_coroutines" translatable="false">Kotlinx Coroutines</string>
+    <string name="library_material_kolor" translatable="false">MaterialKolor</string>
+    <string name="library_miuix_blur" translatable="false">Miuix Blur</string>
+    <string name="library_kernelsu" translatable="false">KernelSU (floating bottom bar)</string>
+    <string name="version_kernelsu" translatable="false">3.3.1</string>
+    <string name="url_kernelsu" translatable="false">https://github.com/tiann/KernelSU/tree/v3.3.1/manager</string>
+    <string name="library_miuix_core" translatable="false">Miuix Core</string>
+    <string name="library_miuix_preference" translatable="false">Miuix Preference</string>
+    <string name="library_miuix_shader" translatable="false">Miuix Shader</string>
+    <string name="library_miuix_squircle" translatable="false">Miuix Squircle</string>
+    <string name="library_miuix_ui" translatable="false">Miuix UI</string>
+    <string name="library_poko_annotations" translatable="false">Poko Annotations</string>
+    <string name="library_aosp_systemui" translatable="false">Android Open Source Project (SystemUI)</string>
+    <string name="library_asterisk_ng" translatable="false">AsteriskNG</string>
+    <string name="license_apache_2" translatable="false">Apache-2.0</string>
+    <string name="license_gpl_3" translatable="false">GPL-3.0-only</string>
+    <string name="license_mit" translatable="false">MIT</string>
+    <string name="version_activity_compose" translatable="false">1.13.0</string>
+    <string name="version_core_ktx" translatable="false">1.17.0</string>
+    <string name="version_compose" translatable="false">1.11.1</string>
+    <string name="version_compose_material3_window_size_class" translatable="false">1.9.0</string>
+    <string name="version_navigation_event" translatable="false">1.1.2</string>
+    <string name="version_kotlin" translatable="false">2.4.10</string>
+    <string name="version_material_kolor" translatable="false">4.1.1</string>
+    <string name="version_miuix" translatable="false">0.9.4</string>
+    <string name="version_poko" translatable="false">0.21.1</string>
+    <string name="version_jspecify" translatable="false">1.0.0</string>
+    <string name="version_asterisk_ng" translatable="false">1.4.2</string>
+    <string name="url_activity_compose" translatable="false">https://developer.android.com/jetpack/androidx/releases/activity#1.13.0</string>
+    <string name="url_androidx" translatable="false">https://developer.android.com/jetpack/androidx</string>
+    <string name="url_core_ktx" translatable="false">https://developer.android.com/jetpack/androidx/releases/core#1.17.0</string>
+    <string name="url_androidx_annotation" translatable="false">https://developer.android.com/jetpack/androidx/releases/annotation</string>
+    <string name="url_navigation_event" translatable="false">https://developer.android.com/jetpack/androidx/releases/navigationevent#1.1.2</string>
+    <string name="url_compose_multiplatform" translatable="false">https://github.com/JetBrains/compose-multiplatform</string>
+    <string name="url_jspecify" translatable="false">https://jspecify.dev/</string>
+    <string name="url_kotlin" translatable="false">https://kotlinlang.org/</string>
+    <string name="url_kotlinx_coroutines" translatable="false">https://github.com/Kotlin/kotlinx.coroutines</string>
+    <string name="url_material_kolor" translatable="false">https://github.com/jordond/materialkolor</string>
+    <string name="url_miuix" translatable="false">https://github.com/compose-miuix-ui/miuix</string>
+    <string name="url_poko" translatable="false">https://github.com/drewhamilton/Poko</string>
+    <string name="url_aosp_license" translatable="false">https://source.android.com/docs/setup/about/licenses</string>
+    <string name="url_asterisk_ng" translatable="false">https://github.com/Asterisk4Magisk/AsteriskNG/releases/tag/v1.4.2</string>
+    <string name="view_on_github">GitHub에서 소스 코드 보기</string>
+    <string name="github_url" translatable="false">https://github.com/hajs110208/OpenRecorder</string>
+    <string name="github_open_failed">GitHub를 열 수 없어요.</string>
+    <string name="open_license">라이선스 보기</string>
+    <string name="license_url" translatable="false">https://www.gnu.org/licenses/gpl-3.0.html</string>
+    <string name="license_open_failed">라이선스를 열 수 없어요.</string>
+    <string name="section_status">상태</string>
+    <string name="audio_label">오디오</string>
+    <string name="audio_none">설정 안 함</string>
+    <string name="audio_internal">미디어</string>
+    <string name="audio_microphone">마이크</string>
+    <string name="audio_both">미디어 및 마이크</string>
+    <string name="theme_label">테마</string>
+    <string name="theme_system">시스템</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+    <string name="theme_monet_system">시스템 (Monet)</string>
+    <string name="theme_monet_light">라이트 (Monet)</string>
+    <string name="theme_monet_dark">다크 (Monet)</string>
+    <string name="enable_predictive_back">예측된 뒤로가기 애니메이션</string>
+    <string name="enable_predictive_back_summary"></string>
+    <string name="floating_bottom_bar">플로팅 하단 바</string>
+    <string name="floating_bottom_bar_summary">플로팅 바로 하단 바 디자인을 변경해요.</string>
+    <string name="sample_rate_label">샘플 레이트</string>
+    <string name="sample_rate_44">44.1 kHz</string>
+    <string name="sample_rate_48">48 kHz</string>
+    <string name="audio_bitrate_64">64 kbps</string>
+    <string name="audio_bitrate_128">128 kbps</string>
+    <string name="audio_bitrate_192">192 kbps</string>
+    <string name="audio_bitrate_256">256 kbps</string>
+    <string name="audio_bitrate_320">320 kbps</string>
+    <string name="video_resolution_label">해상도</string>
+    <string name="video_resolution_native"></string>
+    <string name="video_resolution_2160p">2160p</string>
+    <string name="video_resolution_1440p">1440p</string>
+    <string name="video_resolution_1080p">1080p</string>
+    <string name="video_resolution_720p">720p</string>
+    <string name="video_resolution_480p">480p</string>
+    <string name="video_frame_rate_label">프레임 속도</string>
+    <string name="video_frame_rate_auto">자동</string>
+    <string name="video_frame_rate_120">120 fps</string>
+    <string name="video_frame_rate_90">90 fps</string>
+    <string name="video_frame_rate_60">60 fps</string>
+    <string name="video_frame_rate_30">30 fps</string>
+    <string name="force_16_by_9_letterboxing">16:9 강제</string>
+    <string name="force_16_by_9_letterboxing_summary">녹화한 화면을 자르지 않고 16:9 프레임에 맞춰요. 여백이 생길 수 있어요.</string>
+    <string name="stop_when_lock_screen">화면이 꺼질 때 녹화 중지</string>
+    <string name="stop_when_lock_screen_summary">화면이 꺼질 때 녹화가 중지돼요.</string>
+    <string name="video_bitrate_label">비디오 비트레이트</string>
+    <string name="video_bitrate_auto">자동</string>
+    <string name="video_bitrate_4">4 Mbps</string>
+    <string name="video_bitrate_8">8 Mbps</string>
+    <string name="video_bitrate_16">16 Mbps</string>
+    <string name="video_bitrate_24">24 Mbps</string>
+    <string name="video_codec_label">비디오 코덱</string>
+    <string name="video_codec_h264">H.264</string>
+    <string name="video_codec_h265">H.265</string>
+    <string name="video_codec_not_supported">이 기기에서는 %1$s 코덱을 지원하지 않아요.</string>
+    <string name="recording_countdown_label">녹화 카운트다운</string>
+    <string name="countdown_0_seconds">0초</string>
+    <string name="countdown_3_seconds">3초</string>
+    <string name="countdown_5_seconds">5초</string>
+    <string name="countdown_10_seconds">10초</string>
+    <string name="naming_pattern_label">파일 이름 형식</string>
+    <string name="naming_pattern_day_month_year">dd-mm-yyyy_hh-mm-ss</string>
+    <string name="naming_pattern_month_day_year">mm-dd-yyyy_hh-mm-ss</string>
+    <string name="naming_pattern_year_month_day">yyyy-mm-dd_hh-mm-ss</string>
+    <string name="naming_pattern_year_day_month">yyyy-dd-mm_hh-mm-ss</string>
+    <string name="recording_orientation_label">녹화 화면 방향</string>
+    <string name="orientation_automatic">자동</string>
+    <string name="orientation_portrait">세로</string>
+    <string name="orientation_landscape">가로</string>
+    <string name="recordings_title">녹화 목록</string>
+    <string name="recordings_count">녹화 파일: %1$d개</string>
+    <string name="recordings_loading">녹화 파일을 불러오는 중…</string>
+    <string name="recordings_empty">녹화한 파일이 없어요</string>
+    <string name="recordings_empty_summary">녹화/녹음하면 여기에서 볼 수 있어요.</string>
+    <string name="recordings_sort_by">정렬 기준</string>
+    <string name="recordings_sort_date">날짜</string>
+    <string name="recordings_sort_size">크기</string>
+    <string name="recordings_sort_duration">길이</string>
+    <string name="recordings_load_error">녹화 파일을 불러오는데 실패했습니다.</string>
+    <string name="recordings_load_error_summary">탭을 다시 열어 재시도하세요.</string>
+    <string name="recordings_selected_count">%1$d개 선택됨</string>
+    <string name="select_recording">녹화 파일 선택</string>
+    <string name="select_all_recordings">모두 선택</string>
+    <string name="open_recording">녹화 파일 열기</string>
+    <string name="recording_selected">선택됨</string>
+    <string name="delete_selected_recordings">선택한 녹화 파일 삭제</string>
+    <string name="clear_recording_selection">선택 해제</string>
+    <string name="recordings_delete_partial">%1$d개 삭제됨, %2$d개 삭제에 실패했어요.</string>
+    <string name="recordings_delete_failed">선택한 녹화 파일을 삭제할 수 없어요.</string>
+    <string name="recordings_delete_canceled">삭제가 취소됐어요.</string>
+    <plurals name="recordings_deleted">
+        <item quantity="one">녹화 파일 %1$d개를 삭제했어요.</item>
+        <item quantity="other">녹화 파일 %1$d개를 삭제했어요.</item>
+    </plurals>
+    <string name="recording_untitled">제목 없는 녹화</string>
+    <string name="recording_open_failed">이 녹화 파일을 재생할 수 있는 앱이 없어요.</string>
+    <string name="recording_unavailable">이 녹화 파일은 더 이상 사용할 수 없어요.</string>
+    <string name="start_recording">녹화 시작</string>
+    <string name="cancel_recording">녹화 취소</string>
+    <string name="stop_recording">녹화 중지</string>
+    <string name="status_idle">진행 중인 녹화가 없어요</string>
+    <string name="status_preparing">녹화를 준비하는 중…</string>
+    <string name="status_recording">녹화 진행 중</string>
+    <string name="status_paused">녹화가 일시 정지됐어요</string>
+    <string name="status_saving">녹화 파일을 저장하는 중…</string>
+    <string name="status_countdown">%1$d초 뒤 녹화가 시작돼요</string>
+    <string name="status_idle_summary">설정을 조정한 뒤 녹화를 시작해 보세요.</string>
+    <string name="status_preparing_summary">카운트다운이 끝나면 캡처를 시작해요.</string>
+    <string name="status_recording_summary">아래 버튼이나 알림을 눌러 중지할 수 있어요.</string>
+    <string name="status_paused_summary">알림에서 다시 시작하거나 아래 버튼으로 중지할 수 있어요.</string>
+    <string name="status_saving_summary">녹화 파일을 처리하고 기기에 저장하고 있어요.</string>
+    <string name="status_countdown_summary">캡처할 화면을 열어 두세요.</string>
+    <string name="permission_denied">Open Recorder 권한이 취소됐어요</string>
+    <string name="capture_permission_unavailable">이 기기에서는 화면 캡처를 사용할 수 없어요.</string>
+    <string name="audio_permission_denied">선택한 오디오 옵션을 사용하려면 마이크 권한이 필요해요.</string>
+    <string name="audio_capture_failed">오디오 캡처에 실패했어요. 소리 없이 동영상이 저장돼요.</string>
+    <string name="recording_failed">녹화 시작에 실패했어요.</string>
+    <string name="pause_recording_failed">녹화 일시 정지에 실패했어요.</string>
+    <string name="resume_recording_failed">녹화 재개에 실패했어요.</string>
+    <string name="stop_recording_failed">녹화 중지에 실패했어요.</string>
+    <string name="saved_success">Movies/Open Recorder 폴더에 저장됐어요.</string>
+    <string name="notification_channel">화면 녹화</string>
+    <string name="notification_recording_title">화면을 녹화하는 중</string>
+    <string name="notification_recording_audio_title">오디오를 녹음하는 중</string>
+    <string name="notification_saved_audio_text">탭해서 들어보세요.</string>
+    <string name="saved_audio_success">Music/Open Recorder 폴더에 저장됐어요.</string>
+    <string name="audio_only">오디오만</string>
+    <string name="audio_only_summary">화면 없이 소리만 녹음해요.</string>
+    <string name="audio_file_format">파일 형식</string>
+    <string name="audio_file_wav">WAV (무손실)</string>
+    <string name="audio_file_flac">FLAC (무손실)</string>
+    <string name="audio_file_m4a">M4A (AAC)</string>
+    <string name="audio_quality">오디오 음질</string>
+    <string name="audio_bit_depth_16">16비트</string>
+    <string name="audio_bit_depth_24">24비트 (마이크 전용)</string>
+    <string name="audio_only_needs_source">먼저 설정에서 오디오 소스를 선택해 주세요.</string>
+    <string name="notification_recording_text">녹화가 진행 중이에요.</string>
+    <string name="notification_paused_time">일시 정지됨 • %1$s</string>
+    <string name="notification_preparing">녹화를 준비하는 중…</string>
+    <string name="notification_saving">녹화 파일을 처리하고 저장하는 중…</string>
+    <string name="notification_saved_title">녹화 파일이 저장됐어요</string>
+    <string name="notification_saved_text">탭해서 동영상을 시청해 보세요.</string>
+    <string name="notification_error_title">녹화 오류</string>
+    <string name="notification_error_text">녹화하거나 저장할 수 없어요.</string>
+    <string name="action_stop">중지</string>
+    <string name="action_pause">일시 정지</string>
+    <string name="action_resume">다시 시작</string>
+    <string name="action_share">공유</string>
+    <string name="recording_share_failed">녹화 파일 공유에 실패했어요.</string>
+    <string name="action_delete">삭제</string>
+    <string name="recording_deleted">녹화 파일을 삭제했어요.</string>
+    <string name="recording_delete_failed">녹화 파일 삭제에 실패했어요.</string>
+    <string name="share_video">녹화 파일 공유</string>
+    <string name="quick_settings_tile_label">Open Recorder</string>
+    <string name="quick_settings_preparing">시작 중</string>
+    <string name="quick_settings_recording">녹화 중</string>
+    <string name="quick_settings_paused">일시 정지</string>
+    <string name="quick_settings_saving">저장 중</string>
+    <string name="quick_settings_stopping">중지 중</string>
+    <string name="quick_settings_description">%1$s, %2$s</string>
+    <string name="root_capture">루트 캡처</string>
+    <string name="show_touches">터치 표시</string>
+    <string name="section_root">루트</string>
+    <string name="root_capture_summary">호환 기기에서 FLAG_SECURE로 보호된 화면도 녹화해요. DRM은 우회하지 않아요.</string>
+    <string name="root_check_access">루트 권한 확인</string>
+    <string name="root_status_unchecked">이 앱 세션에서 아직 확인하지 않았어요. 탭해서 루트 권한을 요청하세요.</string>
+    <string name="root_status_checking">루트 권한 승인을 기다리는 중...</string>
+    <string name="root_status_granted">루트 권한이 허용됐어요 (UID 0).</string>
+    <string name="root_status_denied">루트 권한이 거부됐어요. 루트 관리자에서 Open Recorder를 허용한 뒤 다시 시도해 주세요.</string>
+    <string name="root_status_unavailable">루트를 사용할 수 없어요. su 명령이 실패했어요.</string>
+    <string name="root_status_timeout">루트 요청 시간이 초과됐어요. 루트 매니저를 확인한 뒤 다시 시도해 주세요.</string>
+    <string name="root_status_error">루트 권한 확인에 실패했어요. 탭해서 다시 시도해 주세요.</string>
+    <string name="root_capture_failed">루트 설정에 실패했어요. 루트 권한과 기기 지원 여부를 확인하거나, 기타에서 선택한 루트 옵션을 꺼 주세요.</string>
+    <string name="library_libsu" translatable="false">libsu (Core and Service)</string>
+    <string name="version_libsu" translatable="false">6.0.0</string>
+    <string name="url_libsu" translatable="false">https://github.com/topjohnwu/libsu</string>
+</resources>

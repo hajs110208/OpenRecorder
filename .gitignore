@@ -7,3 +7,4 @@ captures/
 *.iml
 *.apk
 *.aab
+node_modules/

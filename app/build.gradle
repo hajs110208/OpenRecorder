@@ -11,23 +11,35 @@ android {
         applicationId 'com.openrecorder.app'
         minSdk 29
         targetSdk 36
-        versionCode 10005
-        versionName '1.0.5'
+        versionCode 10083
+        versionName '1.0.0-dev.8'
+    }
+    def keystoreFile = System.getenv('KEYSTORE_FILE')
+    if (keystoreFile) {
+        signingConfigs {
+            release {
+                storeFile file(keystoreFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
         debug {
             debuggable false
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            minifyEnabled false
+            shrinkResources false
         }
         release {
             debuggable false
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            minifyEnabled false
+            shrinkResources false
             vcsInfo.include = false
+            if (keystoreFile) {
+                signingConfig signingConfigs.release
+            }
         }
         performance {
             initWith release
@@ -67,7 +79,8 @@ dependencies {
     implementation 'androidx.core:core-ktx:1.17.0'
     implementation 'org.jetbrains.compose.ui:ui:1.11.1'
     implementation 'org.jetbrains.compose.foundation:foundation:1.11.1'
-    implementation 'top.yukonga.miuix.kmp:miuix-ui:0.9.3'
-    implementation 'top.yukonga.miuix.kmp:miuix-preference:0.9.3'
+    implementation 'top.yukonga.miuix.kmp:miuix-ui:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-preference:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-blur:0.9.4'
     testImplementation 'junit:junit:4.13.2'
 }

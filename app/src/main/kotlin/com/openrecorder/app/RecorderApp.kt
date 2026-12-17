@@ -4,6 +4,7 @@
 
 package com.openrecorder.app
 
+import android.os.Build
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,6 +69,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.openrecorder.app.liquid.FloatingBottomBar
+import com.openrecorder.app.liquid.FloatingBottomBarItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.job
@@ -78,6 +82,10 @@ import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 
@@ -129,6 +137,19 @@ internal fun RecorderApp(
         }
     }
 
+    // Liquid glass needs runtime shaders (Android 13+); older devices get a solid bar.
+    val liquidGlass = floatingBottomBar &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRuntimeShaderSupported()
+    val surfaceColor = MiuixTheme.colorScheme.surface
+    val backdrop = if (liquidGlass) {
+        rememberLayerBackdrop {
+            drawRect(surfaceColor)
+            drawContent()
+        }
+    } else {
+        null
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
@@ -172,7 +193,8 @@ internal fun RecorderApp(
                         .fillMaxSize()
                         .padding(
                             bottom = if (floatingBottomBar) 0.dp else innerPadding.calculateBottomPadding(),
-                        ),
+                        )
+                        .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
                     beyondViewportPageCount = 0,
                     userScrollEnabled = false,
                     verticalAlignment = Alignment.Top,
@@ -186,19 +208,31 @@ internal fun RecorderApp(
                     }
                 }
                 if (floatingBottomBar) {
-                    RecorderFloatingNavigationBar(
-                        items = navigationItems,
-                        selectedIndex = recorderPagerState.selectedPage,
-                        onSelected = recorderPagerState::animateToPage,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(
-                                WindowInsets.navigationBars.only(
-                                    WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal,
-                                ),
-                            )
-                            .padding(horizontal = 36.dp, vertical = FloatingBarBottomSpacing),
-                    )
+                    val barModifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(
+                            WindowInsets.navigationBars.only(
+                                WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal,
+                            ),
+                        )
+                    if (backdrop != null) {
+                        RecorderFloatingNavigationBar(
+                            items = navigationItems,
+                            selectedIndex = recorderPagerState.selectedPage,
+                            onSelected = recorderPagerState::animateToPage,
+                            backdrop = backdrop,
+                            modifier = barModifier
+                                .padding(horizontal = 28.dp, vertical = FloatingBarBottomSpacing),
+                        )
+                    } else {
+                        RecorderSolidNavigationBar(
+                            items = navigationItems,
+                            selectedIndex = recorderPagerState.selectedPage,
+                            onSelected = recorderPagerState::animateToPage,
+                            modifier = barModifier
+                                .padding(horizontal = 36.dp, vertical = FloatingBarBottomSpacing),
+                        )
+                    }
                 }
             }
         }
@@ -207,6 +241,43 @@ internal fun RecorderApp(
 
 @Composable
 private fun RecorderFloatingNavigationBar(
+    items: List<NavigationItem>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    backdrop: Backdrop,
+    modifier: Modifier = Modifier,
+) {
+    FloatingBottomBar(
+        modifier = modifier.pointerInput(Unit) { detectTapGestures { /* Consume taps. */ } },
+        selectedIndex = selectedIndex,
+        onSelected = onSelected,
+        backdrop = backdrop,
+        tabsCount = items.size,
+    ) { activateTab ->
+        items.forEachIndexed { index, item ->
+            FloatingBottomBarItem(
+                selected = selectedIndex == index,
+                onClick = { activateTab(index) },
+                modifier = Modifier.defaultMinSize(minWidth = 76.dp),
+            ) {
+                // Icon and label take LocalContentColor so the bar can tint them inside the pill.
+                Icon(imageVector = item.icon, contentDescription = null)
+                Text(
+                    text = item.label,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
+                )
+            }
+        }
+    }
+}
+
+// Used below Android 13, where the liquid glass library is not available.
+@Composable
+private fun RecorderSolidNavigationBar(
     items: List<NavigationItem>,
     selectedIndex: Int,
     onSelected: (Int) -> Unit,

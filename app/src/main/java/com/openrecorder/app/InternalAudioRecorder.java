@@ -50,6 +50,7 @@ final class InternalAudioRecorder {
     private MediaFormat negotiatedOutputFormat;
     private boolean outputFormatRegistered;
     private Thread worker;
+    private volatile java.util.function.Consumer<Exception> failureListener;
     private volatile boolean running;
     private volatile boolean paused;
     private boolean prepared;
@@ -76,6 +77,11 @@ final class InternalAudioRecorder {
         }
         this.sampleRate = RecordingOptions.normalizeSampleRate(sampleRate);
         this.audioBitrate = RecordingOptions.normalizeAudioBitrate(audioBitrate);
+    }
+
+    /** Called from the capture thread if capture fails while it is still running. */
+    void setFailureListener(java.util.function.Consumer<Exception> failureListener) {
+        this.failureListener = failureListener;
     }
 
     synchronized void prepare() throws IOException {
@@ -193,7 +199,11 @@ final class InternalAudioRecorder {
         codecFormat.setInteger(
                 MediaFormat.KEY_AAC_PROFILE,
                 MediaCodecInfo.CodecProfileLevel.AACObjectLC);
-        codecFormat.setInteger(MediaFormat.KEY_BIT_RATE, audioBitrate);
+        // AAC-LC allows 6144 bits per 1024-sample frame and channel, which is below 320 kbps for
+        // a mono track. Ask for the most it can hold instead of an out-of-range rate.
+        codecFormat.setInteger(
+                MediaFormat.KEY_BIT_RATE,
+                Math.min(audioBitrate, sampleRate * 6 * CHANNEL_COUNT));
         codecFormat.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, bufferSize);
         codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
         codec.configure(codecFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
@@ -231,6 +241,10 @@ final class InternalAudioRecorder {
             if (running) {
                 failure.compareAndSet(null, error);
                 Log.e(TAG, "Audio capture failed", error);
+                java.util.function.Consumer<Exception> listener = failureListener;
+                if (listener != null) {
+                    listener.accept(error);
+                }
             } else {
                 try {
                     finishEncodingStream();

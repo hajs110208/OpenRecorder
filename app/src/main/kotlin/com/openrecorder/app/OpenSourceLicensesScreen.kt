@@ -186,6 +186,12 @@ private val OPEN_SOURCE_LIBRARIES = listOf(
         websiteRes = R.string.url_material_kolor,
     ),
     OpenSourceLibrary(
+        nameRes = R.string.library_miuix_blur,
+        versionRes = R.string.version_miuix,
+        licenseRes = R.string.license_apache_2,
+        websiteRes = R.string.url_miuix,
+    ),
+    OpenSourceLibrary(
         nameRes = R.string.library_miuix_core,
         versionRes = R.string.version_miuix,
         licenseRes = R.string.license_apache_2,
@@ -232,6 +238,12 @@ private val OPEN_SOURCE_LIBRARIES = listOf(
         versionRes = R.string.version_asterisk_ng,
         licenseRes = R.string.license_gpl_3,
         websiteRes = R.string.url_asterisk_ng,
+    ),
+    OpenSourceLibrary(
+        nameRes = R.string.library_kernelsu,
+        versionRes = R.string.version_kernelsu,
+        licenseRes = R.string.license_gpl_3,
+        websiteRes = R.string.url_kernelsu,
     ),
     OpenSourceLibrary(
         nameRes = R.string.library_libsu,
