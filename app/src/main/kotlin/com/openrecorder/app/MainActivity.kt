@@ -979,6 +979,7 @@ class MainActivity : ComponentActivity() {
             RecordingOptions.AUDIO_BITRATE_128_KBPS,
             RecordingOptions.AUDIO_BITRATE_192_KBPS,
             RecordingOptions.AUDIO_BITRATE_256_KBPS,
+            RecordingOptions.AUDIO_BITRATE_320_KBPS,
         )
 
         val VIDEO_BITRATES = listOf(

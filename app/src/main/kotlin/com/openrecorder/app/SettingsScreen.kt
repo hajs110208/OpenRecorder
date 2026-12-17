@@ -254,6 +254,7 @@ internal fun SettingsScreen(
             context.getString(R.string.audio_bitrate_128),
             context.getString(R.string.audio_bitrate_192),
             context.getString(R.string.audio_bitrate_256),
+            context.getString(R.string.audio_bitrate_320),
         )
     }
     val videoResolutionOptions = remember(context) {

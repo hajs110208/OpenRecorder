@@ -9,6 +9,7 @@ final class RecordingOptions {
     static final int AUDIO_BITRATE_128_KBPS = 128_000;
     static final int AUDIO_BITRATE_192_KBPS = 192_000;
     static final int AUDIO_BITRATE_256_KBPS = 256_000;
+    static final int AUDIO_BITRATE_320_KBPS = 320_000;
     static final int DEFAULT_AUDIO_BITRATE = AUDIO_BITRATE_64_KBPS;
 
     static final int AUDIO_FILE_WAV = 0;
@@ -70,7 +71,8 @@ final class RecordingOptions {
         if (value == AUDIO_BITRATE_64_KBPS
                 || value == AUDIO_BITRATE_128_KBPS
                 || value == AUDIO_BITRATE_192_KBPS
-                || value == AUDIO_BITRATE_256_KBPS) {
+                || value == AUDIO_BITRATE_256_KBPS
+                || value == AUDIO_BITRATE_320_KBPS) {
             return value;
         }
         return DEFAULT_AUDIO_BITRATE;

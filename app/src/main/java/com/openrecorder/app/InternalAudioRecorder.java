@@ -199,7 +199,11 @@ final class InternalAudioRecorder {
         codecFormat.setInteger(
                 MediaFormat.KEY_AAC_PROFILE,
                 MediaCodecInfo.CodecProfileLevel.AACObjectLC);
-        codecFormat.setInteger(MediaFormat.KEY_BIT_RATE, audioBitrate);
+        // AAC-LC allows 6144 bits per 1024-sample frame and channel, which is below 320 kbps for
+        // a mono track. Ask for the most it can hold instead of an out-of-range rate.
+        codecFormat.setInteger(
+                MediaFormat.KEY_BIT_RATE,
+                Math.min(audioBitrate, sampleRate * 6 * CHANNEL_COUNT));
         codecFormat.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, bufferSize);
         codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
         codec.configure(codecFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);

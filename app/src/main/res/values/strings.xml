@@ -107,6 +107,7 @@
     <string name="audio_bitrate_128">128 kbps</string>
     <string name="audio_bitrate_192">192 kbps</string>
     <string name="audio_bitrate_256">256 kbps</string>
+    <string name="audio_bitrate_320">320 kbps</string>
     <string name="video_resolution_label">Resolution</string>
     <string name="video_resolution_native">Native</string>
     <string name="video_resolution_2160p">2160p</string>
